@@ -915,7 +915,7 @@ function editorForm(c){
 }
 function collaboratorsPanel(){
   const list = state.profiles || [];
-  let h = '<div class="panel"><h2 style="margin-top:0">Collaboratori</h2>' +
+  let h = '<div class="panel" id="dash-collab"><h2 style="margin-top:0">Collaboratori</h2>' +
     '<p class="muted">Elenco di amministratori e collaboratori: puoi modificare nome, foto, descrizione e ruolo. ' +
     'Per aggiungere un nuovo collaboratore serve invitarlo con la sua email: chiedi a Dino oppure da Supabase → Authentication → Users → Send invitation.</p>';
   if (!list.length) h += '<p class="muted">Nessun profilo.</p>';
@@ -952,7 +952,7 @@ function settingsForm(){
   const s = state.settings;
   const trustField = (key, label) => field(label + " (vuoto = testo predefinito)",
     '<textarea name="' + key + '">' + esc(s[key] || "") + "</textarea>");
-  return '<form id="settings-form" class="panel"><h2 style="margin-top:0">Impostazioni sito</h2>' +
+  return '<form id="settings-form" class="panel" data-dash-settings="1"><h2 style="margin-top:0">Impostazioni sito</h2>' +
     '<div class="grid2">' +
     field("Instagram (URL)", input("social_instagram", s.social_instagram, "url")) +
     field("Facebook (URL)", input("social_facebook", s.social_facebook, "url")) +
@@ -998,7 +998,7 @@ function statsPanel(items){
   const byType = t => items.filter(c => c.type === t).length;
   const top = [...items].sort((a,b) => (b.views||0) - (a.views||0)).slice(0,5);
   const max = Math.max(1, ...top.map(c => c.views || 0));
-  return '<div class="panel"><h2 style="margin-top:0">Statistiche di lettura</h2>' +
+  return '<div class="panel" id="dash-stats"><h2 style="margin-top:0">Statistiche di lettura</h2>' +
     '<div class="stats-grid">' +
     '<div class="stat"><b>' + totalViews + '</b>Letture totali</div>' +
     '<div class="stat"><b>' + pub.length + '</b>Contenuti pubblicati</div>' +
@@ -1024,7 +1024,7 @@ async function viewDashboard(){
     return '<div class="wrap"><p class="muted">Reindirizzamento al login…</p></div>';
   }
   const items = await dashData();
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard">📝 Contenuti</a><a href="#/dashboard">🎙 Podcast</a><a href="#/dashboard">📊 Statistiche</a><a href="#/dashboard">👥 Collaboratori</a><a href="#/dashboard">🎨 Tema</a><a href="#/">🌐 Vedi sito</a></div><h1>Dashboard editoriale</h1>' +
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#" data-scroll="dash-top">🏠 Bacheca</a><a href="#" data-scroll="dash-contents">📝 Contenuti</a><a href="#" data-scroll="dash-contents">🎙 Podcast</a><a href="#" data-scroll="dash-stats">📊 Statistiche</a><a href="#" data-scroll="dash-collab">👥 Collaboratori</a><a href="#" data-scroll="dash-settings">🎨 Tema</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1038,7 +1038,7 @@ async function viewDashboard(){
     statsPanel(items) + calendarPanel(items) +
     '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
-    '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
+    '<div class="panel" id="dash-contents"><h2 style="margin-top:0">Contenuti</h2>';
   if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
   else {
     h += '<table class="list"><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Letture</th><th>Azioni</th></tr>' +
@@ -1428,6 +1428,11 @@ document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
 });
 document.addEventListener("click", async e => {
+  const sc = e.target.closest && e.target.closest("[data-scroll]");
+  if (sc){ e.preventDefault();
+    const t = document.getElementById(sc.dataset.scroll) || document.querySelector("[data-dash-settings]");
+    if (t) t.scrollIntoView({behavior:"smooth", block:"start"});
+    return; }
   if (e.target.id === "masthead-toggle"){
     const h = document.querySelector("#site-header");
     const hidden = h.style.display === "none";
