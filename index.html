@@ -447,7 +447,7 @@ function fmtDate(iso){
   return d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
 }
 function readingTime(c){
-  const words = String((c.body||"") + " " + (c.summary||"")).trim().split(/\s+/).filter(Boolean).length;
+  const words = String((c.body||"").replace(/<[^>]+>/g," ") + " " + (c.summary||"")).trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 function asArray(v){
@@ -455,7 +455,8 @@ function asArray(v){
   if (typeof v === "string" && v.trim()) return v.split("\n").map(s=>s.trim()).filter(Boolean);
   return [];
 }
-function renderMarkdown(text){ if(String(text||"").trim().startsWith("<")) return text;
+function cleanHtml(html){ const t=document.createElement("template"); t.innerHTML=String(html||""); t.content.querySelectorAll("script,style,object,embed,form").forEach(e=>e.remove()); t.content.querySelectorAll("iframe").forEach(e=>{ if(!/^https:\/\/www\.canva\.com\//.test(e.getAttribute("src")||"")) e.remove(); }); t.content.querySelectorAll("*").forEach(e=>{ [...e.attributes].forEach(a=>{ if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value))) e.removeAttribute(a.name); }); }); return t.innerHTML; }
+function renderMarkdown(text){ if(String(text||"").trim().startsWith("<")) return cleanHtml(text);
   // Markdown leggero e sicuro: prima si fa l'escape, poi si applica la formattazione.
   const lines = String(text || "").split(/\n/);
   let html = "", inList = false;
@@ -497,7 +498,7 @@ function renderMarkdown(text){ if(String(text||"").trim().startsWith("<")) retur
   return html;
 }
 function supportBox(){
-  const paypal = state.settings.paypal_url || "https://ko-fi.com/deinoryajournal";
+  const paypal = safeUrl(state.settings.paypal_url) || "https://ko-fi.com/deinoryajournal";
   return '<div class="subscribe-box no-print"><h2 style="margin-top:0">Sostieni Deinorya Journal</h2>' +
     '<p class="muted">Giornalismo scientifico indipendente, con fonti e livello di evidenza. Il tuo sostegno tiene il giornale libero e gratuito per tutti.</p>' +
     '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">☕ Offri un caffè</a> ' +
@@ -625,11 +626,11 @@ function mediaHtml(c){
 function scPlayerHtml(c){
   const bars = Array.from({length:36},(_,i)=>'<i style="height:' + (18+Math.round(34*Math.abs(Math.sin(i*1.7)))) + 'px"></i>').join("");
   return '<div class="sc-player">' +
-    '<div class="sc-cover">' + (c && c.image_url ? '<img src="' + esc(c.image_url) + '" alt="">' : "D") +
+    '<div class="sc-cover">' + (c && safeUrl(c.image_url) ? '<img src="' + esc(safeUrl(c.image_url)) + '" alt="">' : "D") +
     '<button class="sc-play" type="button" data-sc-play aria-label="Play / pausa">▶</button></div>' +
     '<div class="sc-wave" data-sc-wave>' + bars + '</div>' +
     '<span class="sc-time" data-sc-time>0:00</span>' +
-    (c && c.media_url ? '<audio preload="metadata" data-sc-audio src="' + esc(c.media_url) + '"></audio>' : "") +
+    (c && safeUrl(c.media_url) ? '<audio preload="metadata" data-sc-audio src="' + esc(safeUrl(c.media_url)) + '"></audio>' : "") +
     "</div>";
 }
 function cardHtml(c, compact){
