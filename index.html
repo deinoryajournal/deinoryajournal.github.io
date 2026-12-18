@@ -339,7 +339,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const TRUST_DEFAULTS = {
-  "contattaci":{title:"Contattaci", key:"trust_contattaci", body:"Per segnalazioni, proposte di articoli, collaborazioni o correzioni, scrivi alla redazione di Deinorya Journal: mattianigronaturopata@gmail.com.\n\nPer proporre un contenuto, indica titolo, argomento e fonti principali. Rispondiamo appena possibile."},
+  "contattaci":{title:"Contattaci", key:"trust_contattaci", text:"Per segnalazioni, proposte di articoli, collaborazioni o correzioni, scrivi alla redazione di Deinorya Journal: mattianigronaturopata@gmail.com.\n\nPer proporre un contenuto, indica titolo, argomento e fonti principali. Rispondiamo appena possibile."},
   "chi-siamo":{title:"Chi siamo", key:"trust_chi_siamo",
     text:"Deinorya Journal è un giornale italiano indipendente di scienza e sanità.\n\nRaccontiamo ricerche e temi di salute con un'attenzione particolare a ciò che le prove mostrano davvero: distinguiamo sempre tra studi in vitro, studi su animali e studi sull'uomo, e citiamo le fonti primarie con DOI o PMID quando disponibili."},
   "politica-editoriale":{title:"Politica editoriale", key:"trust_politica_editoriale",
@@ -1039,7 +1039,11 @@ async function viewDashboard(){
         '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
       "</table>";
   }
-  h += "</div>" + profileForm() + (isAdmin() ? collaboratorsPanel() + settingsForm() : "") + "</div>";
+  h += "</div>" + '<div class="panel"><h2 style="margin-top:0">La tua password</h2>' +
+    '<p class="muted">Imposta o cambia la password per entrare da qualsiasi dispositivo.</p>' +
+    '<form id="dash-pass-form"><div class="field"><label>Nuova password</label>' +
+    '<input type="password" id="dash-pass" required minlength="8" autocomplete="new-password"></div>' +
+    '<div id="dash-pass-msg"></div><button class="btn" type="submit">Salva password</button></form></div>' + profileForm() + (isAdmin() ? collaboratorsPanel() + settingsForm() : "") + "</div>";
   return h;
 }
 async function uploadFile(file, targetInputName, mediaType){
@@ -1398,6 +1402,15 @@ function shareCard(c, format){
   a.href = cv.toDataURL("image/png");
   a.download = "deinorya-" + format + ".png"; a.click();
 }
+document.addEventListener("submit", async e => {
+  if (e.target.id === "dash-pass-form"){
+    e.preventDefault();
+    const {error} = await sb.auth.updateUser({password: document.querySelector("#dash-pass").value});
+    document.querySelector("#dash-pass-msg").innerHTML = error
+      ? '<div class="error">Non riuscito: ' + esc(error.message) + "</div>"
+      : '<div class="notice">Password salvata. D\'ora in poi entri con email e questa password.</div>';
+  }
+});
 document.addEventListener("click", async e => {
   if (e.target.id === "quick-save"){
     const t = document.querySelector("#quick-draft");
