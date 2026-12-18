@@ -803,6 +803,16 @@ function viewDetail(id){
       related.map(cardHtml).join("") + "</div>";
   return h + "</article>";
 }
+function viewTeam(){
+  const list = state.profiles || [];
+  return '<div class="wrap"><h1>La redazione</h1><p class="lede">Le persone che lavorano a Deinorya Journal.</p><div class="cards">' +
+    list.map(pr => '<article class="card">' +
+      (pr.avatar_url ? '<img src="' + esc(pr.avatar_url) + '" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:50%">' : "") +
+      '<h3><a href="#/autore/' + esc(pr.id) + '">' + esc(pr.display_name || "Redazione") + '</a></h3>' +
+      '<p class="muted sans">' + (pr.role === "amministratore" ? "Direttore / Amministratore" : "Collaboratore") + '</p>' +
+      (pr.bio ? "<p>" + esc(pr.bio) + "</p>" : "") + "</article>").join("") +
+    "</div></div>";
+}
 function viewAuthor(id){
   const prof = state.profiles.find(x => String(x.id) === String(id));
   const items = published().filter(c => String(c.author_id) === String(id));
@@ -1158,6 +1168,7 @@ async function viewDashboard(page){
     '<button class="btn ghost" id="logout">Esci</button> ' +
     '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
     (page === "bacheca" || page === "statistiche" ? statsPanel(allItems) : "") +
+    (page === "bacheca" ? '<div class="panel"><h2 style="margin-top:0">👥 Chi lavora a Deinorya Journal</h2>' + (state.profiles||[]).map(pr => '<p>' + (pr.avatar_url ? '<img src="' + esc(pr.avatar_url) + '" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle"> ' : "👤 ") + "<strong>" + esc(pr.display_name || "Redazione") + "</strong> — " + (pr.role === "amministratore" ? "Amministratore" : "Collaboratore") + (pr.bio ? " · " + esc(pr.bio) : "") + "</p>").join("") + '<p><a class="btn ghost small" href="#/dashboard/collaboratori">Gestisci collaboratori</a></p></div>' : "") +
     (page === "bacheca" || page === "calendario" ? calendarPanel(allItems) : "") +
     (page === "bacheca" ? '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' : "") +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
@@ -1515,6 +1526,7 @@ async function render(){
   else if (route === "report") app.innerHTML = viewList("report", params);
   else if (route === "podcast") app.innerHTML = viewList("podcast", params);
   else if (route === "contenuto") app.innerHTML = viewDetail(seg[1] || "");
+  else if (route === "redazione") app.innerHTML = viewTeam();
   else if (route === "autore") app.innerHTML = viewAuthor(seg[1] || "");
   else if (route === "ricerca") app.innerHTML = viewSearch(params);
   else if (route === "archivio") app.innerHTML = viewArchive();
