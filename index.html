@@ -605,6 +605,7 @@ function mediaHtml(c){
   if (c.media_type === "audio") return '<audio controls preload="metadata" src="' + esc(u) + '"></audio>';
   if (c.media_type === "video") return '<video controls preload="metadata" src="' + esc(u) + '"></video>';
   if (c.media_type === "substack" || /substack\.com/.test(u)){
+    if (c.type !== "podcast") return '<p style="text-align:right"><a href="' + esc(u) + '" target="_blank" rel="noopener" title="Leggi su Substack">' + SUB_ICON + '</a></p>';
     const embed = u.replace(/\/(p|podcast)\//, "/embed/$1/");
     return '<iframe src="' + esc(embed) + '" width="100%" height="320" style="border:1px solid #EEE;background:white;border-radius:12px" frameborder="0" scrolling="no"></iframe>';
   }
