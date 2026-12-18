@@ -789,6 +789,29 @@ function editorForm(c){
     '<p><button class="btn" type="submit">Salva</button> ' +
     '<button class="btn ghost" type="button" id="cancel-edit">Annulla</button></p></form>';
 }
+function collaboratorsPanel(){
+  const list = state.profiles || [];
+  let h = '<div class="panel"><h2 style="margin-top:0">Collaboratori</h2>' +
+    '<p class="muted">Elenco di amministratori e collaboratori: puoi modificare nome, foto, descrizione e ruolo. ' +
+    'Per aggiungere un nuovo collaboratore serve invitarlo con la sua email: chiedi a Dino oppure da Supabase → Authentication → Users → Send invitation.</p>';
+  if (!list.length) h += '<p class="muted">Nessun profilo.</p>';
+  h += list.map(pr =>
+    '<form class="collab-form" data-id="' + esc(pr.id) + '" style="border-top:1px solid var(--line);padding:14px 0">' +
+    '<p style="margin:0 0 8px"><strong>' + esc(pr.display_name || pr.email || "Utente") + '</strong> ' +
+    '<span class="muted">' + esc(pr.email || "") + '</span> ' +
+    '<span class="badge">' + esc(pr.role || "collaboratore") + '</span> ' +
+    '<a href="#/autore/' + esc(pr.id) + '">Pagina pubblica</a></p><div class="grid2">' +
+    field("Nome visualizzato", input("display_name", pr.display_name)) +
+    field("Foto (URL)", input("avatar_url", pr.avatar_url, "url")) +
+    field("Ruolo", '<select name="role">' +
+      '<option value="collaboratore"' + (pr.role !== "amministratore" ? " selected" : "") + '>Collaboratore</option>' +
+      '<option value="amministratore"' + (pr.role === "amministratore" ? " selected" : "") + '>Amministratore</option></select>') +
+    "</div>" +
+    field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
+    '<div class="collab-msg"></div><p><button class="btn small" type="submit">Salva modifiche</button></p></form>'
+  ).join("");
+  return h + "</div>";
+}
 function profileForm(){
   const pr = state.profile || {};
   return '<form id="profile-form" class="panel"><h2 style="margin-top:0">Il mio profilo pubblico</h2>' +
@@ -881,7 +904,7 @@ async function viewDashboard(){
         '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
       "</table>";
   }
-  h += "</div>" + profileForm() + (isAdmin() ? settingsForm() : "") + "</div>";
+  h += "</div>" + profileForm() + (isAdmin() ? collaboratorsPanel() + settingsForm() : "") + "</div>";
   return h;
 }
 async function uploadFile(file, targetInputName, mediaType){
@@ -922,6 +945,17 @@ function bindDashboard(){
   });
   const newBtn = $("#new-content");
   if (newBtn) newBtn.addEventListener("click", () => { state.editing = {}; render(); });
+  document.querySelectorAll(".collab-form").forEach(f => f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(f), msg = f.querySelector(".collab-msg");
+    const patch = {display_name: fd.get("display_name"), avatar_url: fd.get("avatar_url"),
+                   bio: fd.get("bio"), role: fd.get("role")};
+    if (DEMO || !sb){ msg.innerHTML = '<div class="notice">Demo: modifiche non salvate.</div>'; return; }
+    const {error} = await sb.from("profiles").update(patch).eq("id", f.dataset.id);
+    if (error){ msg.innerHTML = '<div class="error">Non salvato: ' + esc(error.message) + "</div>"; return; }
+    msg.innerHTML = '<div class="notice">Collaboratore aggiornato.</div>';
+    await loadData(); await loadProfile();
+  }));
   document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", async () => {
     const items = await dashData();
     state.editing = items.find(c => String(c.id) === b.dataset.edit) || {};
