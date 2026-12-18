@@ -780,8 +780,9 @@ function viewDetail(id){
     kp.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div>";
   h += mediaHtml(c);
   h += '<div class="article-body">' + renderMarkdown(c.body) + "</div>";
-  if (file) h += '<p class="no-print"><a class="btn ghost" href="' + esc(file) +
-    '" target="_blank" rel="noopener">📎 Apri il file allegato</a></p>';
+  h += '<div class="panel no-print"><h3 style="margin-top:0">⬇ Download</h3>' +
+    (file ? '<p><a class="btn" href="' + esc(file) + '" download target="_blank" rel="noopener">Scarica l\'articolo grafico (PDF/documento)</a></p>' : "") +
+    '<p><button class="btn ghost" onclick="window.print()">Scarica questa pagina in PDF</button></p></div>';
   if (c.type === "report")
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
@@ -1001,7 +1002,7 @@ function editorForm(c){
     '<button type="button" data-md="\n| Voce | Valore |\n|---|---|\n|  |  |\n" data-md2="">▦ Tabella</button>' +
     '<button type="button" id="preview-btn">Anteprima</button>' +
     '<label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label>' +
-    '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button></div>' +
+    '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button> <label class="btn ghost small" style="cursor:pointer">📄 Carica documento OpenOffice/PDF<input type="file" id="up-doc" accept=".pdf,.odt,.doc,.docx" style="display:none"></label></div>' +
     '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
     '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div></div></div>' +
@@ -1390,6 +1391,7 @@ function bindDashboard(){
     msg.innerHTML = '<div class="notice">Immagine inserita nel testo.</div>';
   });
   up("#up-file", "file_url", null);
+  up("#up-doc", "file_url", null);
   up("#up-media", "media_url", "auto");
 
   const form = $("#content-form");
