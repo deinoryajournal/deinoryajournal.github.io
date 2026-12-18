@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://deinoryajournal.github.io/">
 <meta property="og:image" content="https://deinoryajournal.github.io/anteprima-condivisione.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icona-192.png">
 <meta name="theme-color" content="#0f5b5c">
@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit}
 header.site{border-bottom:1px solid var(--line);background:var(--cream);
   position:sticky;top:0;z-index:20}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 6px}
-.brand{font-family:"Instrument Serif",Georgia,serif;font-size:56px;font-weight:400;color:#111;letter-spacing:.5px;line-height:1;text-decoration:none}
+.brand{font-family:"Cinzel",Georgia,serif;font-size:54px;font-weight:500;color:#111;letter-spacing:.04em;line-height:1;text-decoration:none;text-transform:uppercase}.brand .brand-sub{display:block;font-size:17px;letter-spacing:.55em;margin-top:6px;color:#333;text-indent:.55em}
 .brand small{display:none;font-size:13px;font-weight:400;color:var(--muted);
   font-family:Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .btn{display:inline-block;background:var(--teal);color:#fff;border:1px solid var(--teal);
@@ -220,7 +220,7 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 <header class="site" id="site-header">
   <div class="wrap">
     <div class="topbar">
-      <a class="brand" href="#/" id="brand">Deinorya Journal</a>
+      <a class="brand" href="#/" id="brand">Deinorya<span class="brand-sub">Journal</span></a>
       <div class="sans" style="display:flex;gap:10px;align-items:center">
         <a href="#/ricerca" aria-label="Cerca" title="Cerca" style="font-size:20px;text-decoration:none">🔍</a>
         <a href="#/login" id="nav-login" aria-label="Login editoriale" title="Login editoriale" style="font-size:20px;text-decoration:none">🔑</a>
@@ -600,7 +600,20 @@ function viewHome(){
   const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
   const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
   const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  let h = '<div class="wrap"><p class="dateline sans">' + esc(today) + ' · Deinorya Journal</p><section class="hero">' +
+  const homePod = pub.filter(c => c.type === "podcast")
+    .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
+  const homePlayer = homePod
+    ? '<div class="panel" style="text-align:left"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Ultimo podcast</p>' +
+      '<h3 style="margin:6px 0"><a href="#/contenuto/' + esc(homePod.id) + '">' + esc(homePod.title) + "</a></h3>" +
+      (homePod.media_url && homePod.media_type === "video"
+        ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:4px" src="' + esc(homePod.media_url) + '"></video>'
+        : homePod.media_url && homePod.media_type !== "substack"
+        ? '<audio controls preload="metadata" style="width:100%" src="' + esc(homePod.media_url) + '"></audio>'
+        : '<p><a class="btn ghost" href="#/contenuto/' + esc(homePod.id) + '">▶ Ascolta l\'episodio</a></p>') + "</div>"
+    : '<div class="panel" style="text-align:left"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Podcast</p>' +
+      '<h3 style="margin:6px 0">Il primo episodio sta arrivando</h3>' +
+      '<p class="muted">Qui troverai il player per ascoltare o guardare l\'ultimo episodio, con play e pausa.</p></div>';
+  let h = '<div class="wrap"><p class="dateline sans">' + esc(today) + ' · Deinorya Journal</p>' + homePlayer + '<section class="hero">' +
     '<blockquote style="font-family:\'Instrument Serif\',Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0;color:#111">«Nella vita non c\'è nulla da temere,<br>solo da capire.»</blockquote>' +
     '<p class="muted sans" style="letter-spacing:.12em;text-transform:uppercase;font-size:13px">Marie Curie</p>' +
     '<p class="lede">Articoli, report scientifici e podcast, con fonti e livello di evidenza.</p>' +
@@ -1302,8 +1315,12 @@ function applyTheme(){
     const title = (t.theme_title || "Deinorya Journal").trim();
     const tag = (t.theme_tagline || "").trim();
     const logo = safeUrl(t.theme_logo_url);
+    const parts = title.trim().split(/\s+/);
+    const brandHtml = parts.length > 1
+      ? esc(parts.slice(0,-1).join(" ")) + '<span class="brand-sub">' + esc(parts[parts.length-1]) + "</span>"
+      : esc(title);
     brand.innerHTML = (logo ? '<img src="' + esc(logo) + '" alt="" style="height:38px;vertical-align:middle;margin-right:10px;border-radius:8px">' : "") +
-      esc(title) + (tag ? "<small>" + esc(tag) + "</small>" : "");
+      brandHtml + (tag ? "<small>" + esc(tag) + "</small>" : "");
     document.title = title + (tag ? " — " + tag : "");
   }
 }
