@@ -184,7 +184,7 @@ body.admin #wp-adminbar{display:block}
 </style>
 </head>
 <body>
-<div id="wp-adminbar"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
+<div id="wp-adminbar" style="display:none"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
 <header class="site">
   <div class="wrap">
@@ -1244,7 +1244,10 @@ function applyTheme(){
   }
 }
 function renderChrome(){
-  document.body.classList.toggle("admin", /^#\/(dashboard|login)/.test(location.hash));
+  const isAdminRoute = /^#\/(dashboard|login)/.test(location.hash);
+  document.body.classList.toggle("admin", isAdminRoute);
+  const bar = document.querySelector("#wp-adminbar");
+  if (bar) bar.style.display = (isAdminRoute && state.user) ? "block" : "none";
   applyTheme();
   $("#demo-banner").innerHTML = DEMO
     ? '<div class="demo-banner">Modalità demo: Supabase non è ancora collegato (vedi config.js). I contenuti di prova restano in questo browser.</div>'
