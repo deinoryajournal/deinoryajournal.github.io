@@ -526,7 +526,7 @@ function cardHtml(c){
     metaHtml(c) +
     '<h3><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a></h3>" +
     (c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
-    (c.summary ? '<p class="sub">' + esc(c.summary.slice(0,180)) + (c.summary.length>180?"…":"") + "</p>" : "") +
+    (c.summary ? '<p class="sub">' + esc(c.summary.slice(0,110)) + (c.summary.length>110?"…":"") + "</p>" : "") +
     (c.type === "podcast" ? mediaHtml(c) : "") +
     '<div>' + asArray(c.tags).map(t =>
       '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>" +
@@ -574,8 +574,9 @@ function viewHome(){
   const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   let h = '<div class="wrap"><p class="muted sans" style="text-align:center;text-transform:capitalize;border-bottom:1px solid var(--line);padding-bottom:10px">' +
     esc(today) + ' · Deinorya Journal</p><section class="hero">' +
-    "<h1>Scienza e sanità,<br>con le prove in chiaro</h1>" +
-    '<p class="lede">Articoli, report scientifici e podcast. Ogni contenuto dichiara il livello di evidenza e cita le fonti: in vitro non significa in terapia.</p>' +
+    '<blockquote style="font-family:\'Instrument Serif\',Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0;color:#111">«Nella vita non c\'è nulla da temere,<br>solo da capire.»</blockquote>' +
+    '<p class="muted sans" style="letter-spacing:.12em;text-transform:uppercase;font-size:13px">Marie Curie</p>' +
+    '<p class="lede">Articoli, report scientifici e podcast, con fonti e livello di evidenza.</p>' +
     '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>' + supportBox();
   if (featured){
     h += '<div class="section-title"><h2>Scelta dell\'editore</h2></div>' +
@@ -592,12 +593,6 @@ function viewHome(){
   if (latest.length)
     h += '<div class="section-title"><h2>Ultimi contenuti</h2></div><div class="cards">' +
       latest.map(cardHtml).join("") + "</div>";
-  const cats = ["Medicina naturale","Microbiologia","Sanità pubblica"];
-  cats.forEach(cat => {
-    const items = pub.filter(c => c.category === cat).slice(0,3);
-    if (items.length) h += '<div class="section-title"><h2>' + esc(cat) + '</h2></div><div class="cards">' +
-      items.map(cardHtml).join("") + "</div>";
-  });
   const lastPod = pub.filter(c => c.type === "podcast")
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
   if (lastPod){
