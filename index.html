@@ -145,7 +145,7 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
 <header class="site">
   <div class="wrap">
     <div class="topbar">
-      <a class="brand" href="#/">Deinorya Journal<small>Scienza e sanità</small></a>
+      <a class="brand" href="#/" id="brand">Deinorya Journal<small>Scienza e sanità</small></a>
       <div class="sans" style="display:flex;gap:10px;align-items:center">
         <a href="#/ricerca" aria-label="Cerca">🔍 Cerca</a>
         <a class="btn" id="subscribe-top" href="https://deinorya.substack.com" target="_blank" rel="noopener">Iscriviti</a>
@@ -208,7 +208,19 @@ const MAX_FILE = 50 * 1024 * 1024; // 50 MB
 let sb = null;
 if (!DEMO && window.supabase) sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
 
-const state = { contents:[], settings:{}, user:null, editing:null, dashContents:null, loaded:false };
+const state = { contents:[], settings:{}, profiles:[], user:null, profile:null, editing:null, dashContents:null, loaded:false };
+function isAdmin(){ return DEMO || (state.profile && state.profile.role === 'amministratore'); }
+function roleLabel(){ return isAdmin() ? 'amministratore' : 'collaboratore'; }
+async function loadProfile(){
+  state.profile = null;
+  if (DEMO || !sb || !state.user) return;
+  let {data} = await sb.from('profiles').select('*').eq('id', state.user.id).maybeSingle();
+  if (!data){
+    const ins = await sb.from('profiles').insert({id: state.user.id, email: state.user.email || '', role:'collaboratore'}).select().maybeSingle();
+    data = ins.data || {role:'collaboratore'};
+  }
+  state.profile = data;
+}
 
 const SEED = [{
   id:"11111111-1111-1111-1111-111111111111", type:"articolo",
@@ -248,7 +260,9 @@ const DEFAULT_SETTINGS = {
   social_instagram:"", social_facebook:"", social_x:"", social_youtube:"",
   social_tiktok:"", social_substack:SUBSTACK_URL, paypal_url:"",
   trust_chi_siamo:"", trust_politica_editoriale:"", trust_correzioni:"",
-  trust_disclaimer_medico:"", trust_crediti_immagini:""
+  trust_disclaimer_medico:"", trust_crediti_immagini:"",
+  theme_primary:"#0f5b5c", theme_bg:"#fbf7ef", theme_font:"serif",
+  theme_title:"Deinorya Journal", theme_tagline:"Scienza e sanità", theme_logo_url:""
 };
 
 const TRUST_DEFAULTS = {
@@ -365,17 +379,25 @@ function demoSave(){
 }
 async function loadData(){
   if (DEMO || !sb){ demoLoad(); state.loaded = true; return; }
-  const [cRes, sRes, authRes] = await Promise.all([
+  const [cRes, sRes, pRes, authRes] = await Promise.all([
     sb.from("contents").select("*").eq("status","pubblicato")
       .order("published_at",{ascending:false}),
     sb.from("settings").select("*"),
+    sb.from("profiles").select("id,display_name,bio,avatar_url,role"),
     sb.auth.getSession()
   ]);
+  state.profiles = pRes.data || [];
   state.contents = cRes.data || [];
   state.settings = Object.assign({}, DEFAULT_SETTINGS);
   (sRes.data || []).forEach(r => { state.settings[r.key] = r.value; });
   state.user = authRes.data && authRes.data.session ? authRes.data.session.user : null;
+  await loadProfile();
   state.loaded = true;
+}
+function authorLink(c){
+  const name = c.author || "Deinorya Journal";
+  if (c.author_id) return '<a href="#/autore/' + esc(c.author_id) + '">' + esc(name) + "</a>";
+  return esc(name);
 }
 function published(){ return state.contents.filter(c => c.status === "pubblicato"); }
 function allCategories(){
@@ -406,7 +428,7 @@ function metaHtml(c){
   if (c.evidence_level && EVIDENCE_LABEL[c.evidence_level])
     bits.push('<span class="badge evidence">' + esc(EVIDENCE_LABEL[c.evidence_level]) + "</span>");
   if (c.category) bits.push("<span>" + esc(c.category) + "</span>");
-  if (c.author) bits.push("<span>di " + esc(c.author) + "</span>");
+  if (c.author) bits.push("<span>di " + authorLink(c) + "</span>");
   if (c.published_at) bits.push("<span>" + esc(fmtDate(c.published_at)) + "</span>");
   bits.push("<span>" + readingTime(c) + " min di lettura</span>");
   bits.push("<span>" + (c.views || 0) + " letture</span>");
@@ -532,7 +554,7 @@ function viewDetail(id){
   let h = '<article class="reading">' + metaHtml(c) +
     "<h1>" + esc(c.title) + "</h1>" +
     (c.subtitle ? '<p class="lede">' + esc(c.subtitle) + "</p>" : "") +
-    '<div class="meta"><span>di <strong>' + esc(c.author || "Deinorya Journal") + "</strong></span>" +
+    '<div class="meta"><span>di <strong>' + authorLink(c) + "</strong></span>" +
     (c.published_at ? "<span>Pubblicato il " + esc(fmtDate(c.published_at)) + "</span>" : "") +
     (c.updated_at ? "<span>Aggiornato il " + esc(fmtDate(c.updated_at)) + "</span>" : "") +
     "<span>" + readingTime(c) + " min di lettura</span><span>" + (c.views || 0) + " letture</span></div>";
@@ -558,6 +580,20 @@ function viewDetail(id){
     h += '<div class="section-title"><h2>Contenuti correlati</h2></div><div class="cards">' +
       related.map(cardHtml).join("") + "</div>";
   return h + "</article>";
+}
+function viewAuthor(id){
+  const prof = state.profiles.find(x => String(x.id) === String(id));
+  const items = published().filter(c => String(c.author_id) === String(id));
+  const name = (prof && prof.display_name) || (items[0] && items[0].author) || "Autore";
+  let h = '<div class="reading"><p class="badge">' + esc(prof && prof.role === "amministratore" ? "Amministratore" : "Collaboratore") + "</p>" +
+    "<h1>" + esc(name) + "</h1>";
+  if (prof && prof.avatar_url && safeUrl(prof.avatar_url))
+    h += '<p><img src="' + esc(safeUrl(prof.avatar_url)) + '" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:50%"></p>';
+  if (prof && prof.bio) h += '<div class="summary">' + esc(prof.bio) + "</div>";
+  h += "<h2>Contenuti pubblicati</h2>";
+  h += items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
+    : '<p class="muted">Nessun contenuto pubblicato per ora.</p>';
+  return h + "</div>";
 }
 function viewSearch(params){
   const q = params.get("q") || "", tipo = params.get("tipo") || "";
@@ -645,7 +681,7 @@ function bindLogin(){
     const {data, error} = await sb.auth.signInWithPassword({
       email: $("#li-email").value.trim(), password: $("#li-pass").value});
     if (error){ $("#login-error").innerHTML = '<div class="error">Accesso non riuscito: ' + esc(error.message) + "</div>"; return; }
-    state.user = data.user; state.dashContents = null;
+    state.user = data.user; state.dashContents = null; await loadProfile();
     location.hash = "#/dashboard"; render();
   });
 }
@@ -670,7 +706,7 @@ function editorForm(c){
     '<input type="hidden" name="id" value="' + esc(c.id || "") + '">' +
     '<div class="grid2">' +
     field("Tipo", sel("type",[["articolo","Articolo"],["report","Report scientifico"],["podcast","Podcast"]],c.type)) +
-    field("Stato", sel("status",[["bozza","Bozza"],["pubblicato","Pubblicato"]],c.status)) +
+    field("Stato", sel("status",[["bozza","Bozza"],["pubblicato","Pubblicato / programmato"]],c.status)) +
     "</div>" +
     field("Titolo *", input("title", c.title)) +
     field("Sottotitolo", input("subtitle", c.subtitle)) +
@@ -706,13 +742,24 @@ function editorForm(c){
     '<div class="grid2">' +
     field("Tipo media", sel("media_type",
       [["","—"],["audio","Audio (player)"],["video","Video (player)"],["substack","Link Substack"],["link","Link esterno"]], c.media_type || "")) +
-    field("Data di pubblicazione", '<input type="datetime-local" name="published_at" value="' + esc(pubLocal) + '">') +
+    field("Data di pubblicazione (futura = programmato)", '<input type="datetime-local" name="published_at" value="' + esc(pubLocal) + '">') +
     "</div>" +
-    '<div class="field"><label><input type="checkbox" name="editor_choice"' +
-      (c.editor_choice ? " checked" : "") + '> Scelta dell\'editore (in evidenza in home)</label></div>' +
+    (isAdmin() ? '<div class="field"><label><input type="checkbox" name="editor_choice"' +
+      (c.editor_choice ? " checked" : "") + '> Scelta dell\'editore (in evidenza in home)</label></div>' : "") +
     '<div id="form-msg"></div>' +
     '<p><button class="btn" type="submit">Salva</button> ' +
     '<button class="btn ghost" type="button" id="cancel-edit">Annulla</button></p></form>';
+}
+function profileForm(){
+  const pr = state.profile || {};
+  return '<form id="profile-form" class="panel"><h2 style="margin-top:0">Il mio profilo pubblico</h2>' +
+    '<div class="grid2">' +
+    field("Nome visualizzato", input("display_name", pr.display_name)) +
+    field("Foto profilo (URL)", input("avatar_url", pr.avatar_url, "url")) +
+    "</div>" +
+    field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
+    '<div id="profile-msg"></div>' +
+    '<p><button class="btn" type="submit">Salva profilo</button></p></form>';
 }
 function settingsForm(){
   const s = state.settings;
@@ -728,6 +775,15 @@ function settingsForm(){
     field("Substack (URL)", input("social_substack", s.social_substack, "url")) +
     "</div>" +
     field("Link PayPal donazioni/abbonamenti (URL)", input("paypal_url", s.paypal_url, "url")) +
+    "<h3>Tema grafico</h3>" +
+    '<div class="grid2">' +
+    field("Colore principale", input("theme_primary", s.theme_primary || "#0f5b5c", "color")) +
+    field("Colore di sfondo", input("theme_bg", s.theme_bg || "#fbf7ef", "color")) +
+    field("Carattere", '<select name="theme_font"><option value="serif"' + (s.theme_font !== "sans" ? " selected" : "") + '>Serif elegante (giornale)</option><option value="sans"' + (s.theme_font === "sans" ? " selected" : "") + '>Moderno senza grazie</option></select>') +
+    field("Logo (URL immagine)", input("theme_logo_url", s.theme_logo_url, "url")) +
+    field("Nome del giornale", input("theme_title", s.theme_title)) +
+    field("Sottotitolo testata", input("theme_tagline", s.theme_tagline)) +
+    "</div>" +
     "<h3>Pagine di fiducia</h3>" +
     trustField("trust_chi_siamo","Chi siamo") +
     trustField("trust_politica_editoriale","Politica editoriale") +
@@ -745,6 +801,8 @@ async function viewDashboard(){
   const items = await dashData();
   let h = '<div class="wrap"><h1>Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
+    ' — ruolo: <strong>' + roleLabel() + '</strong>' +
+    (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
     (DEMO ? " — modalità demo, modifiche solo in questo browser" : "") + "</p>" +
     '<p><button class="btn" id="new-content">+ Nuovo contenuto</button> ' +
     '<button class="btn ghost" id="logout">Esci</button></p>' +
@@ -755,7 +813,7 @@ async function viewDashboard(){
     h += '<table class="list"><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Letture</th><th>Azioni</th></tr>' +
       items.map(c => "<tr><td><strong>" + esc(c.title) + '</strong><br><span class="muted">' +
         esc(c.category || "") + "</span></td><td>" + esc(TYPE_LABEL[c.type] || c.type) + "</td><td>" +
-        (c.status === "pubblicato" ? '<span class="badge">Pubblicato</span>' : '<span class="badge draft">Bozza</span>') +
+        (c.status === "pubblicato" ? (c.published_at && new Date(c.published_at) > new Date() ? '<span class="badge evidence">Programmato</span>' : '<span class="badge">Pubblicato</span>') : '<span class="badge draft">Bozza</span>') +
         "</td><td>" + (c.views || 0) + '</td><td style="white-space:nowrap">' +
         '<button class="btn ghost small" data-edit="' + esc(c.id) + '">Modifica</button> ' +
         (c.status === "pubblicato"
@@ -763,7 +821,7 @@ async function viewDashboard(){
         '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
       "</table>";
   }
-  h += "</div>" + settingsForm() + "</div>";
+  h += "</div>" + profileForm() + (isAdmin() ? settingsForm() : "") + "</div>";
   return h;
 }
 async function uploadFile(file, targetInputName, mediaType){
@@ -799,7 +857,7 @@ function bindDashboard(){
   if (logout) logout.addEventListener("click", async () => {
     if (DEMO || !sb){ localStorage.removeItem("deinorya_demo_auth"); }
     else await sb.auth.signOut();
-    state.user = null; state.dashContents = null; state.editing = null;
+    state.user = null; state.profile = null; state.dashContents = null; state.editing = null;
     location.hash = "#/"; render();
   });
   const newBtn = $("#new-content");
@@ -867,7 +925,8 @@ function bindDashboard(){
       body: fd.get("body") || "", image_url: fd.get("image_url") || "",
       file_url: fd.get("file_url") || "", media_url: fd.get("media_url") || "",
       media_type: fd.get("media_type") || "",
-      editor_choice: !!fd.get("editor_choice"),
+      editor_choice: isAdmin() ? !!fd.get("editor_choice") : false,
+      author_id: (state.editing && state.editing.author_id) || (state.user && state.user.id ? state.user.id : null),
       published_at: fd.get("published_at")
         ? new Date(fd.get("published_at")).toISOString()
         : (fd.get("status") === "pubblicato" ? now : null),
@@ -896,6 +955,20 @@ function bindDashboard(){
     state.editing = null; render();
   });
 
+  const pForm = $("#profile-form");
+  if (pForm) pForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(pForm);
+    const upd = {display_name: fd.get("display_name") || "", bio: fd.get("bio") || "", avatar_url: fd.get("avatar_url") || ""};
+    if (DEMO || !sb){ state.profile = Object.assign({}, state.profile, upd); }
+    else {
+      const {error} = await sb.from("profiles").update(upd).eq("id", state.user.id);
+      if (error){ $("#profile-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
+      state.profile = Object.assign({}, state.profile, upd);
+      await loadData();
+    }
+    $("#profile-msg").innerHTML = '<div class="notice">Profilo salvato.</div>';
+  });
   const sForm = $("#settings-form");
   if (sForm) sForm.addEventListener("submit", async e => {
     e.preventDefault();
@@ -912,7 +985,25 @@ function bindDashboard(){
 }
 
 /* ---------- router ---------- */
+function applyTheme(){
+  const t = state.settings, root = document.documentElement.style;
+  const hex = v => /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : null;
+  if (hex(t.theme_primary)){ root.setProperty("--teal", t.theme_primary); root.setProperty("--teal-dark", t.theme_primary); }
+  if (hex(t.theme_bg)) root.setProperty("--cream", t.theme_bg);
+  document.body.style.fontFamily = t.theme_font === "sans"
+    ? "Helvetica, Arial, sans-serif" : "Georgia, 'Times New Roman', serif";
+  const brand = $("#brand");
+  if (brand){
+    const title = (t.theme_title || "Deinorya Journal").trim();
+    const tag = (t.theme_tagline || "").trim();
+    const logo = safeUrl(t.theme_logo_url);
+    brand.innerHTML = (logo ? '<img src="' + esc(logo) + '" alt="" style="height:38px;vertical-align:middle;margin-right:10px;border-radius:8px">' : "") +
+      esc(title) + (tag ? "<small>" + esc(tag) + "</small>" : "");
+    document.title = title + (tag ? " — " + tag : "");
+  }
+}
 function renderChrome(){
+  applyTheme();
   $("#demo-banner").innerHTML = DEMO
     ? '<div class="demo-banner">Modalità demo: Supabase non è ancora collegato (vedi config.js). I contenuti di prova restano in questo browser.</div>'
     : "";
@@ -943,6 +1034,7 @@ async function render(){
   else if (route === "report") app.innerHTML = viewList("report", params);
   else if (route === "podcast") app.innerHTML = viewList("podcast", params);
   else if (route === "contenuto") app.innerHTML = viewDetail(seg[1] || "");
+  else if (route === "autore") app.innerHTML = viewAuthor(seg[1] || "");
   else if (route === "ricerca") app.innerHTML = viewSearch(params);
   else if (route === "archivio") app.innerHTML = viewArchive();
   else if (TRUST_DEFAULTS[route]) app.innerHTML = viewTrust(route);
