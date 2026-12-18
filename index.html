@@ -975,8 +975,16 @@ function editorForm(c){
 function collaboratorsPanel(){
   const list = state.profiles || [];
   let h = '<div class="panel" id="dash-collab"><h2 style="margin-top:0">Collaboratori</h2>' +
-    '<p class="muted">Elenco di amministratori e collaboratori: puoi modificare nome, foto, descrizione e ruolo. ' +
-    'Per aggiungere un nuovo collaboratore serve invitarlo con la sua email: chiedi a Dino oppure da Supabase → Authentication → Users → Send invitation.</p>';
+    '<h3>➕ Crea collaboratore</h3>' +
+    '<form id="new-collab-form"><div class="grid2">' +
+    field("Nome del collaboratore", '<input name="nc_name" required placeholder="Es. Maria Rossi">') +
+    field("Email del collaboratore", '<input type="email" name="nc_email" required placeholder="maria@esempio.it">') +
+    field("Password temporanea (min. 8 caratteri)", '<input name="nc_pass" required minlength="8" placeholder="La comunichi tu a lui/lei">') +
+    "</div>" +
+    '<p class="muted sans">Crei tu l\'account: dai email e password temporanea al collaboratore, al primo accesso la cambia da Impostazioni → La tua password. Potrà pubblicare e programmare i suoi contenuti.</p>' +
+    '<div id="new-collab-msg"></div><p><button class="btn" type="submit">Crea collaboratore</button></p></form>' +
+    "<h3>👥 Redazione</h3>" +
+    '<p class="muted">Puoi modificare nome, foto, descrizione e ruolo di ognuno.</p>';
   if (!list.length) h += '<p class="muted">Nessun profilo.</p>';
   h += list.map(pr =>
     '<form class="collab-form" data-id="' + esc(pr.id) + '" style="border-top:1px solid var(--line);padding:14px 0">' +
@@ -1172,6 +1180,29 @@ async function uploadFile(file, targetInputName, mediaType){
   msg.innerHTML = '<div class="notice">File caricato: ' + esc(file.name) + "</div>";
 }
 function bindDashboard(){
+  const ncForm = $("#new-collab-form");
+  if (ncForm) ncForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(ncForm), msg = $("#new-collab-msg");
+    const email = String(fd.get("nc_email")||"").trim(), pass = String(fd.get("nc_pass")||"");
+    msg.innerHTML = '<p class="muted">Creazione in corso…</p>';
+    try {
+      const tmp = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY,
+        {auth:{persistSession:false, autoRefreshToken:false}});
+      const {data, error} = await tmp.auth.signUp({email, password: pass});
+      if (error) throw error;
+      if (data.user && data.session){
+        await tmp.from("profiles").insert({id:data.user.id, email,
+          display_name:String(fd.get("nc_name")||"").trim(), role:"collaboratore"});
+        await tmp.auth.signOut();
+      }
+      msg.innerHTML = '<div class="notice">Collaboratore creato: ' + esc(email) +
+        '. Dagli la password temporanea: al primo accesso la cambia da Impostazioni.</div>';
+      ncForm.reset();
+    } catch(err){
+      msg.innerHTML = '<div class="error">Creazione non riuscita: ' + esc(err.message || err) + "</div>";
+    }
+  });
   const logout = $("#logout");
   if (logout) logout.addEventListener("click", async () => {
     if (DEMO || !sb){ localStorage.removeItem("deinorya_demo_auth"); }
