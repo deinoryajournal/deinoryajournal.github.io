@@ -107,6 +107,21 @@ textarea.body-editor{min-height:320px;font-family:Georgia,serif;line-height:1.6}
 img,video{max-width:100%}
 .sub-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ff6719;vertical-align:-4px;margin-right:6px;flex:none}
 .sub-ic svg{width:11px;height:11px;fill:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}
+.stat{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{font-size:30px;color:var(--navy);display:block}
+.bar-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.bar{grid-column:1/-1;height:10px;background:#eee4d0;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+#dino-btn{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;border:none;background:var(--teal);color:#fff;font-size:27px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#dino-panel{position:fixed;right:18px;bottom:86px;z-index:60;width:min(360px,calc(100vw - 36px));max-height:70vh;display:none;flex-direction:column;background:#fffdf8;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);overflow:hidden}
+#dino-panel.open{display:flex}
+#dino-head{background:var(--teal);color:#fff;padding:12px 16px;font-weight:700}
+#dino-msgs{padding:12px;overflow-y:auto;font-size:15px;line-height:1.45}
+#dino-msgs .m{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#f3ecdc}
+#dino-msgs .m.me{background:var(--teal);color:#fff;margin-left:36px}
+#dino-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#dino-form input{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
 @media(max-width:1024px){.wrap{padding:0 18px}.cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}h1{font-size:38px}.hero h1{font-size:46px}}
 @media(max-width:700px){
   body{font-size:17px}
@@ -187,6 +202,13 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
     </div>
   </div>
 </footer>
+<button id="dino-btn" aria-label="Chiedi a Dino" title="Chiedi a Dino">🦠</button>
+<div id="dino-panel" role="dialog" aria-label="Assistente Dino">
+  <div id="dino-head">🦠 Dino — assistente di Deinorya Journal</div>
+  <div id="dino-msgs"></div>
+  <form id="dino-form"><input id="dino-input" placeholder="Chiedimi degli articoli…" autocomplete="off">
+  <button class="btn small" type="submit">Invia</button></form>
+</div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -810,6 +832,26 @@ function settingsForm(){
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
 }
+function statsPanel(items){
+  const pub = items.filter(c => c.status === "pubblicato");
+  const totalViews = items.reduce((a,c) => a + (c.views || 0), 0);
+  const byType = t => items.filter(c => c.type === t).length;
+  const top = [...items].sort((a,b) => (b.views||0) - (a.views||0)).slice(0,5);
+  const max = Math.max(1, ...top.map(c => c.views || 0));
+  return '<div class="panel"><h2 style="margin-top:0">Statistiche di lettura</h2>' +
+    '<div class="stats-grid">' +
+    '<div class="stat"><b>' + totalViews + '</b>Letture totali</div>' +
+    '<div class="stat"><b>' + pub.length + '</b>Contenuti pubblicati</div>' +
+    '<div class="stat"><b>' + byType("articolo") + '</b>Articoli</div>' +
+    '<div class="stat"><b>' + byType("report") + '</b>Report</div>' +
+    '<div class="stat"><b>' + byType("podcast") + '</b>Podcast</div></div>' +
+    '<h3>Più letti</h3>' +
+    (top.length ? top.map(c =>
+      '<div class="bar-row"><span>' + esc(c.title) + '</span><strong>' + (c.views||0) + ' letture</strong>' +
+      '<span class="bar"><i style="width:' + Math.round((c.views||0)/max*100) + '%"></i></span></div>').join("")
+      : '<p class="muted">Ancora nessun contenuto.</p>') +
+    '<p class="muted">Ogni apertura di un articolo, report o episodio conta una lettura.</p></div>';
+}
 async function viewDashboard(){
   if (!state.user){
     location.hash = "#/login";
@@ -823,6 +865,7 @@ async function viewDashboard(){
     (DEMO ? " — modalità demo, modifiche solo in questo browser" : "") + "</p>" +
     '<p><button class="btn" id="new-content">+ Nuovo contenuto</button> ' +
     '<button class="btn ghost" id="logout">Esci</button></p>' +
+    statsPanel(items) +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
   if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
@@ -1102,6 +1145,46 @@ async function render(){
   document.title = titles[route] || "Deinorya Journal";
 }
 window.addEventListener("hashchange", render);
+/* ---------- Dino, assistente del giornale ---------- */
+(function(){
+  const btn = document.getElementById("dino-btn"), panel = document.getElementById("dino-panel"),
+        msgs = document.getElementById("dino-msgs"), form = document.getElementById("dino-form"),
+        input = document.getElementById("dino-input");
+  if (!btn) return;
+  const say = (html, me) => { msgs.innerHTML += '<p class="m' + (me ? " me" : "") + '">' + html + "</p>"; msgs.scrollTop = msgs.scrollHeight; };
+  let greeted = false;
+  btn.addEventListener("click", () => {
+    panel.classList.toggle("open");
+    if (!greeted){ greeted = true;
+      say("Ciao, sono <strong>Dino</strong> 🦠, l'assistente di Deinorya Journal. Chiedimi di un argomento (es. Triphala, Dengue, podcast) e ti indico gli articoli del giornale."); }
+    input.focus();
+  });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const q = input.value.trim(); if (!q) return;
+    say(esc(q), true); input.value = "";
+    const low = q.toLowerCase();
+    if (/podcast|audio|ascolt/.test(low)){
+      say('Gli episodi sono nella sezione <a href="#/podcast">Podcast</a>: puoi ascoltarli qui o su Substack.'); return; }
+    if (/iscriv|newsletter|abbon/.test(low)){
+      say('La newsletter è su ' + SUB_ICON + '<a href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Substack</a>: iscrizione gratuita.'); return; }
+    if (/chi (sei|siete)|redazion|autore/.test(low)){
+      say('Deinorya Journal è un giornale di scienza e sanità: trovi tutto in <a href="#/chi-siamo">Chi siamo</a>.'); return; }
+    const words = low.split(/[^a-zà-ù0-9]+/).filter(w => w.length > 3);
+    const hits = state.contents.filter(c => c.status === "pubblicato").map(c => {
+      const hay = (c.title + " " + (c.summary||"") + " " + (c.body||"") + " " + (c.category||"") + " " + asArray(c.tags).join(" ")).toLowerCase();
+      return {c, score: words.reduce((a,w) => a + (hay.includes(w) ? 1 : 0), 0)};
+    }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0,3);
+    if (hits.length){
+      say("Nel giornale ho trovato:<br>" + hits.map(x =>
+        '• <a href="#/contenuto/' + esc(x.c.id) + '">' + esc(x.c.title) + "</a>" +
+        (x.c.summary ? "<br><span>" + esc(x.c.summary) + "</span>" : "")).join("<br>") +
+        "<br><br>Ricorda: divulgazione scientifica, non consigli medici.");
+    } else {
+      say("Su questo non ho ancora un articolo nel giornale. Prova con un'altra parola, oppure esplora <a href='#/articoli'>Articoli</a> e <a href='#/report'>Report scientifici</a>.");
+    }
+  });
+})();
 render();
 </script>
 </body>
