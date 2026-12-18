@@ -588,7 +588,7 @@ function viewHome(){
   const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
   const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
   const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  let h = '<div class="wrap"><p class="dateline sans">Londra · ' + esc(today) + ' · Deinorya Journal</p><section class="hero">' +
+  let h = '<div class="wrap"><p class="dateline sans">' + esc(today) + ' · Deinorya Journal</p><section class="hero">' +
     '<blockquote style="font-family:\'Instrument Serif\',Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0;color:#111">«Nella vita non c\'è nulla da temere,<br>solo da capire.»</blockquote>' +
     '<p class="muted sans" style="letter-spacing:.12em;text-transform:uppercase;font-size:13px">Marie Curie</p>' +
     '<p class="lede">Articoli, report scientifici e podcast, con fonti e livello di evidenza.</p>' +
