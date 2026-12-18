@@ -212,8 +212,8 @@ body.admin h1,body.admin h2,body.admin h3{font-family:"Instrument Serif",Georgia
 body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;border-radius:2px;background:#fff}
 .wp-sidebar{background:#141414 !important;border-radius:2px}
 
-.sc-player{display:flex;gap:16px;align-items:center;background:transparent;padding:14px 4px;border-top:1px solid #141414;border-bottom:1px solid #141414}
-.sc-play{flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:0;background:#f50;color:#fff;font-size:24px;cursor:pointer}
+.sc-player{display:flex;gap:14px;align-items:center;background:transparent;padding:12px 4px;border-top:1px solid #141414;border-bottom:1px solid #141414;max-width:520px;margin:0 auto}.sc-cover{position:relative;flex:0 0 84px;width:84px;height:84px;background:linear-gradient(135deg,#0f5b5c,#6e1423);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;font-size:34px;overflow:hidden}.sc-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;border:0;background:#f50;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .sc-wave{flex:1;display:flex;align-items:center;gap:2px;height:56px;cursor:pointer}
 .sc-wave i{flex:1;background:#c9c2b2;min-height:4px}
 .sc-wave i.on{background:#f50}
@@ -573,9 +573,10 @@ function mediaHtml(c){
   return "";
 }
 function scPlayerHtml(c){
-  const bars = Array.from({length:64},(_,i)=>'<i style="height:' + (18+Math.round(34*Math.abs(Math.sin(i*1.7)))) + 'px"></i>').join("");
+  const bars = Array.from({length:36},(_,i)=>'<i style="height:' + (18+Math.round(34*Math.abs(Math.sin(i*1.7)))) + 'px"></i>').join("");
   return '<div class="sc-player">' +
-    '<button class="sc-play" type="button" data-sc-play aria-label="Play / pausa">▶</button>' +
+    '<div class="sc-cover">' + (c && c.image_url ? '<img src="' + esc(c.image_url) + '" alt="">' : "D") +
+    '<button class="sc-play" type="button" data-sc-play aria-label="Play / pausa">▶</button></div>' +
     '<div class="sc-wave" data-sc-wave>' + bars + '</div>' +
     '<span class="sc-time" data-sc-time>0:00</span>' +
     (c && c.media_url ? '<audio preload="metadata" data-sc-audio src="' + esc(c.media_url) + '"></audio>' : "") +
