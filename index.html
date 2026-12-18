@@ -563,7 +563,9 @@ function viewHome(){
   const featured = pub.find(c => c.editor_choice) || pub[0];
   const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
   const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
-  let h = '<div class="wrap"><section class="hero">' +
+  const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  let h = '<div class="wrap"><p class="muted sans" style="text-align:center;text-transform:capitalize;border-bottom:1px solid var(--line);padding-bottom:10px">' +
+    esc(today) + ' · Deinorya Journal</p><section class="hero">' +
     "<h1>Scienza e sanità,<br>con le prove in chiaro</h1>" +
     '<p class="lede">Articoli, report scientifici e podcast. Ogni contenuto dichiara il livello di evidenza e cita le fonti: in vitro non significa in terapia.</p>' +
     '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>' + supportBox();
@@ -582,6 +584,26 @@ function viewHome(){
   if (latest.length)
     h += '<div class="section-title"><h2>Ultimi contenuti</h2></div><div class="cards">' +
       latest.map(cardHtml).join("") + "</div>";
+  const cats = ["Medicina naturale","Microbiologia","Sanità pubblica"];
+  cats.forEach(cat => {
+    const items = pub.filter(c => c.category === cat).slice(0,3);
+    if (items.length) h += '<div class="section-title"><h2>' + esc(cat) + '</h2></div><div class="cards">' +
+      items.map(cardHtml).join("") + "</div>";
+  });
+  const lastPod = pub.filter(c => c.type === "podcast")
+    .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
+  if (lastPod){
+    h += '<div class="section-title"><h2>Ultimo podcast</h2></div><div class="panel"><h3 style="margin-top:0">' +
+      '<a href="#/contenuto/' + esc(lastPod.id) + '">' + esc(lastPod.title) + "</a></h3>" +
+      (lastPod.summary ? "<p>" + esc(lastPod.summary) + "</p>" : "") +
+      (lastPod.media_url && lastPod.media_type !== "substack"
+        ? '<audio controls preload="none" style="width:100%" src="' + esc(lastPod.media_url) + '"></audio>'
+        : '<p><a class="btn ghost" href="#/contenuto/' + esc(lastPod.id) + '">Ascolta l\'episodio</a></p>') + "</div>";
+  }
+  const recommended = pub.filter(c => c.editor_choice).slice(0,3);
+  if (recommended.length > 1)
+    h += '<div class="section-title"><h2>Da leggere</h2></div><div class="cards">' +
+      recommended.map(cardHtml).join("") + "</div>";
   if (!pub.length) h += '<div class="empty">Nessun contenuto pubblicato per ora.</div>';
   return h + "</div>";
 }
