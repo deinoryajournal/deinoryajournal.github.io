@@ -267,7 +267,7 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 .ribbon button:hover,.ribbon select:hover{background:#e1dfdd}
 .ribbon input[type=color]{width:34px;height:34px;border:none;background:transparent;padding:2px;cursor:pointer}
 .editor-media{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-@media(max-width:700px){.ribbon .grp{padding:6px 8px}#visual-editor{padding:22px!important}}@media(max-width:900px){body.admin .wrap{padding:12px}.grid2,.grid3{grid-template-columns:1fr!important}#visual-editor{padding:20px!important}.ribbon{overflow-x:auto;flex-wrap:nowrap}table{display:block;overflow-x:auto}}header.site .wrap{max-width:1120px}nav.main{gap:18px;flex-wrap:wrap;justify-content:center}.card{border-radius:4px}h1,h2{letter-spacing:.01em}#wp-adminbar{position:sticky;top:0;z-index:99;display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#1d2327}#wp-adminbar a{color:#fff;text-decoration:none}.wp-sidebar{position:sticky;top:48px;display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#fff;border:1px solid #ddd;margin-bottom:14px}.wp-sidebar a{padding:8px 12px;border:1px solid #ccc;border-radius:20px;text-decoration:none;color:#1d2327}</style>
+@media(max-width:700px){.ribbon .grp{padding:6px 8px}#visual-editor{padding:22px!important}}@media(max-width:900px){body.admin .wrap{padding:12px}.grid2,.grid3{grid-template-columns:1fr!important}#visual-editor{padding:20px!important}.ribbon{overflow-x:auto;flex-wrap:nowrap}table{display:block;overflow-x:auto}}header.site .wrap{max-width:1120px}nav.main{gap:18px;flex-wrap:wrap;justify-content:center}.card{border-radius:4px}h1,h2{letter-spacing:.01em}</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="page left"></div><div class="page right"></div>
@@ -1190,11 +1190,11 @@ async function viewDashboard(page){
   const allItems = items;
   if (page === "podcast") items = items.filter(c => c.type === "podcast");
   if (state.editing !== null){
-    return '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" onclick="location.reload();return false">↻ Ricarica pagina</a></div>' +
+    return '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div>' +
       '<p><button class="btn ghost" id="editor-back">← Torna alla bacheca</button></p>' +
       editorForm(state.editing) + "</div>";
   }
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" onclick="location.reload();return false">↻ Ricarica pagina</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
