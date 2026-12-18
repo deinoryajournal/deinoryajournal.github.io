@@ -186,6 +186,20 @@ body.admin #wp-adminbar{display:block}
 .topbar .brand{grid-column:2;text-align:center}
 .topbar>div{grid-column:3;justify-self:end}
 @media(max-width:700px){.topbar{grid-template-columns:1fr;justify-items:center}.topbar .brand{grid-column:1;text-align:center}.topbar>div{grid-column:1;justify-self:center}}
+
+/* Tema londinese scientifico */
+body{background:#f7f3ea;color:#141414}
+header.site{background:#f7f3ea;border-bottom:3px double #141414}
+.brand{color:#111}
+nav.main{border-top:1px solid #141414;border-bottom:1px solid #141414;padding:8px 0;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+nav.main a{color:#141414} nav.main a.active{color:#8a1f2d;border-bottom:2px solid #8a1f2d}
+.dateline{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-size:12px;border-top:1px solid #141414;border-bottom:1px solid #141414;padding:6px 0;margin:10px 0 18px}
+.card,.panel{background:#fffdf8;border:1px solid #d8d0bf;border-top:3px solid #141414;border-radius:2px;box-shadow:none}
+.section-title h2{text-transform:uppercase;letter-spacing:.12em;font-size:15px;border-bottom:2px solid #141414;padding-bottom:6px}
+.btn{background:#8a1f2d;border-radius:2px;text-transform:uppercase;letter-spacing:.06em}
+.tag{border:1px solid #141414;border-radius:2px;background:transparent;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+footer.site{border-top:3px double #141414;background:#f7f3ea}
+blockquote{color:#111}
 </style>
 </head>
 <body>
@@ -574,8 +588,7 @@ function viewHome(){
   const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
   const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
   const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  let h = '<div class="wrap"><p class="muted sans" style="text-align:center;text-transform:capitalize;border-bottom:1px solid var(--line);padding-bottom:10px">' +
-    esc(today) + ' · Deinorya Journal</p><section class="hero">' +
+  let h = '<div class="wrap"><p class="dateline sans">Londra · ' + esc(today) + ' · Deinorya Journal</p><section class="hero">' +
     '<blockquote style="font-family:\'Instrument Serif\',Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0;color:#111">«Nella vita non c\'è nulla da temere,<br>solo da capire.»</blockquote>' +
     '<p class="muted sans" style="letter-spacing:.12em;text-transform:uppercase;font-size:13px">Marie Curie</p>' +
     '<p class="lede">Articoli, report scientifici e podcast, con fonti e livello di evidenza.</p>' +
