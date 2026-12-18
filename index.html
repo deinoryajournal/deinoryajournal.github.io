@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deinorya Journal — Scienza e sanità</title>
+<meta name="description" content="Deinorya Journal: giornale italiano di scienza e sanità. Articoli, report scientifici e podcast, con livello di evidenza e fonti.">
+<style>
+:root{
+  --cream:#fbf7ef; --paper:#fffdf8; --ink:#1d2733; --muted:#66707c;
+  --teal:#0f5b5c; --teal-dark:#0a4243; --navy:#12304a; --line:#e5dcc9;
+  --accent:#c96f2e; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;line-height:1.65;font-size:18px}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.reading{max-width:720px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:var(--cream);
+  position:sticky;top:0;z-index:20}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 6px}
+.brand{font-size:30px;font-weight:700;color:var(--navy);letter-spacing:.2px}
+.brand small{display:block;font-size:13px;font-weight:400;color:var(--muted);
+  font-family:Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:1px solid var(--teal);
+  padding:9px 20px;border-radius:999px;cursor:pointer;font-family:Helvetica,Arial,sans-serif;
+  font-size:15px;font-weight:600}
+.btn:hover{background:var(--teal-dark);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn.ghost:hover{background:#eef4f0}
+.btn.small{padding:5px 14px;font-size:14px}
+.btn.danger{background:#a33b2e;border-color:#a33b2e}
+nav.main{display:flex;gap:22px;flex-wrap:wrap;padding:10px 0 14px;
+  font-family:Helvetica,Arial,sans-serif;font-size:15px}
+nav.main a{color:var(--ink)}
+nav.main a.active{color:var(--teal);font-weight:700;border-bottom:2px solid var(--teal)}
+.demo-banner{background:#fff3d6;border-bottom:1px solid #ecd9a0;color:#6b5510;
+  font-family:Helvetica,Arial,sans-serif;font-size:14px;text-align:center;padding:7px 16px}
+main{padding:34px 0 70px}
+h1{font-size:42px;line-height:1.15;color:var(--navy);margin:.2em 0 .4em}
+h2{font-size:30px;line-height:1.25;color:var(--navy);margin:1.2em 0 .5em}
+h3{font-size:22px;color:var(--navy);margin:1em 0 .4em}
+.lede{font-size:21px;color:#3c4754}
+.muted{color:var(--muted)} .small{font-size:15px}
+.sans{font-family:Helvetica,Arial,sans-serif}
+.hero{text-align:center;padding:26px 0 10px}
+.hero h1{font-size:52px}
+.hero .lede{max-width:640px;margin:0 auto 20px}
+.subscribe-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;text-align:center;margin:34px auto;max-width:720px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;
+  border-bottom:2px solid var(--navy);padding-bottom:6px;margin:44px 0 18px}
+.section-title h2{margin:0;font-size:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;gap:8px}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+.card h3{margin:0;font-size:23px;line-height:1.3}
+.card h3 a{color:var(--navy)}
+.card .sub{color:#3c4754;font-size:16px;margin:0}
+.meta{font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:var(--muted);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px;
+  background:#e3efe9;color:var(--teal-dark);border:1px solid #bcd8c9}
+.badge.evidence{background:#fdf0e2;color:#8a4d16;border-color:#f0d3ae}
+.badge.draft{background:#f6e3e0;color:#8c3527;border-color:#e8c0b8}
+.tag{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:13px;
+  border:1px solid var(--line);border-radius:999px;padding:2px 11px;color:var(--teal);
+  background:#fff}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 26px;
+  font-family:Helvetica,Arial,sans-serif;font-size:15px}
+.filters select,.filters input[type=search]{padding:9px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;min-width:180px}
+.featured{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:34px;margin:10px 0}
+.featured h2{font-size:38px;margin:.15em 0}
+.keypoints{background:#eef4f0;border-left:4px solid var(--teal);border-radius:0 12px 12px 0;
+  padding:18px 24px;margin:26px 0}
+.keypoints h3{margin-top:0}
+.summary{font-size:20px;color:#33404d;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);padding:18px 0;margin:24px 0}
+.sources{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:16px 22px;margin:28px 0;font-size:16px}
+.article-body p{margin:1em 0}
+.article-body img{max-width:100%;border-radius:12px}
+audio,video{width:100%;margin:14px 0;border-radius:12px;background:#000}
+audio{background:transparent}
+footer.site{border-top:1px solid var(--line);padding:36px 0 50px;margin-top:20px;
+  font-family:Helvetica,Arial,sans-serif;font-size:15px;color:var(--muted)}
+footer.site .cols{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:var(--ink)}
+.socials{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+form .field{margin-bottom:16px}
+label{display:block;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;
+  margin-bottom:5px;color:var(--navy)}
+input[type=text],input[type=email],input[type=password],input[type=url],
+input[type=datetime-local],select,textarea{width:100%;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+textarea{min-height:90px}
+textarea.body-editor{min-height:320px;font-family:Georgia,serif;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+img,video{max-width:100%}
+@media(max-width:1024px){.wrap{padding:0 18px}.cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}h1{font-size:38px}.hero h1{font-size:46px}}
+@media(max-width:700px){
+  body{font-size:17px}
+  .wrap,.reading{padding:0 16px}
+  .grid2{grid-template-columns:1fr}
+  h1{font-size:32px}h2{font-size:26px}.hero h1{font-size:38px}.lede{font-size:19px}
+  .brand{font-size:23px}.brand small{font-size:11px}
+  .topbar{gap:10px}.btn{padding:8px 16px;font-size:14px}
+  nav.main{gap:14px;font-size:14.5px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+  nav.main a{white-space:nowrap}
+  .cards{grid-template-columns:1fr}
+  .featured{padding:22px}.featured h2{font-size:30px}
+  .panel,.subscribe-box{padding:20px 16px}
+  .filters select,.filters input[type=search]{min-width:0;width:100%}
+  table.list{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .section-title{flex-wrap:wrap;gap:6px}
+  footer.site .cols{gap:22px}
+}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.toolbar button{border:1px solid var(--line);background:#fff;border-radius:8px;
+  padding:5px 12px;cursor:pointer;font-family:Helvetica,Arial,sans-serif;font-size:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin:22px 0}
+table.list{width:100%;border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;font-size:15px}
+table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.notice{background:#eef4f0;border:1px solid #bcd8c9;border-radius:12px;padding:14px 18px;margin:16px 0}
+.error{background:#f9e8e5;border:1px solid #e8c0b8;border-radius:12px;padding:14px 18px;margin:16px 0;color:#7c2d20}
+.empty{text-align:center;color:var(--muted);padding:50px 20px}
+.archive-month{margin:26px 0}
+@media print{
+  header.site,footer.site,.no-print,.demo-banner{display:none!important}
+  body{background:#fff;font-size:12pt}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<div id="demo-banner"></div>
+<header class="site">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#/">Deinorya Journal<small>Scienza e sanità</small></a>
+      <div class="sans" style="display:flex;gap:10px;align-items:center">
+        <a href="#/ricerca" aria-label="Cerca">🔍 Cerca</a>
+        <a class="btn" id="subscribe-top" href="https://deinorya.substack.com" target="_blank" rel="noopener">Iscriviti</a>
+      </div>
+    </div>
+    <nav class="main" id="main-nav">
+      <a href="#/" data-route="">Home</a>
+      <a href="#/articoli" data-route="articoli">Articoli</a>
+      <a href="#/report" data-route="report">Report scientifici</a>
+      <a href="#/podcast" data-route="podcast">Podcast</a>
+      <a href="#/archivio" data-route="archivio">Archivio</a>
+      <a href="#/chi-siamo" data-route="chi-siamo">Chi siamo</a>
+      <a href="#/login" data-route="login" id="nav-login">Login editoriale</a>
+    </nav>
+  </div>
+</header>
+<main id="app"><div class="wrap"><p class="muted">Caricamento…</p></div></main>
+<footer class="site">
+  <div class="wrap cols">
+    <div>
+      <strong style="color:var(--navy)">Deinorya Journal</strong><br>
+      Scienza e sanità, con fonti e livello di evidenza.
+      <div class="socials" id="footer-socials"></div>
+      <div id="footer-paypal"></div>
+    </div>
+    <div>
+      <a href="#/chi-siamo">Chi siamo</a><br>
+      <a href="#/politica-editoriale">Politica editoriale</a><br>
+      <a href="#/correzioni">Correzioni</a><br>
+      <a href="#/disclaimer-medico">Disclaimer medico</a><br>
+      <a href="#/crediti-immagini">Crediti delle immagini</a>
+    </div>
+    <div>
+      <a href="#/articoli">Articoli</a><br>
+      <a href="#/report">Report scientifici</a><br>
+      <a href="#/podcast">Podcast</a><br>
+      <a href="https://deinorya.substack.com" target="_blank" rel="noopener">Newsletter su Substack</a>
+    </div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ================= Deinorya Journal — app ================= */
+const CFG = window.DEINORYA_CONFIG || {};
+const CONFIGURED = CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY &&
+  !String(CFG.SUPABASE_URL).includes("INSERISCI") &&
+  !String(CFG.SUPABASE_ANON_KEY).includes("INSERISCI");
+const DEMO = !CONFIGURED;
+const SUBSTACK_URL = "https://deinorya.substack.com";
+const INITIAL_CATEGORIES = ["Medicina naturale","Microbiologia","Sanità pubblica"];
+const TYPE_LABEL = {articolo:"Articolo", report:"Report scientifico", podcast:"Podcast"};
+const TYPE_ROUTE = {articolo:"articoli", report:"report", podcast:"podcast"};
+const EVIDENCE_LABEL = {in_vitro:"Evidenza: in vitro", animale:"Evidenza: animale",
+  uomo:"Evidenza: uomo", revisione:"Evidenza: revisione"};
+const MAX_FILE = 50 * 1024 * 1024; // 50 MB
+
+let sb = null;
+if (!DEMO && window.supabase) sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+const state = { contents:[], settings:{}, user:null, editing:null, dashContents:null, loaded:false };
+
+const SEED = [{
+  id:"11111111-1111-1111-1111-111111111111", type:"articolo",
+  title:"Triphala: tre frutti, un virus e una domanda aperta",
+  subtitle:"Cosa mostrano davvero gli esperimenti in vitro di Neem e Triphala contro il virus Dengue",
+  summary:"Uno studio in vitro ha osservato che estratti di Neem e Triphala riducono la replicazione del virus Dengue in cellule coltivate in laboratorio. È un risultato interessante, ma preliminare: in vitro non significa in terapia, e nessun beneficio nell'uomo è stato dimostrato.",
+  key_points:[
+    "In cellule Vero E6, il Neem ha ridotto l'RNA virale di circa 25 volte in pre-trattamento e circa 160 volte in post-trattamento.",
+    "Nelle stesse cellule, la Triphala ha ridotto l'RNA virale di circa 40 volte in pre-trattamento e circa 2 volte in post-trattamento.",
+    "Nei macrofagi murini RAW264.7, a 100 µg/ml, il Neem ha ridotto l'RNA virale di circa 6 volte (post-infezione) e la Triphala di circa 8 volte (pre-infezione).",
+    "La combinazione Neem + Triphala ha mostrato la soppressione più forte in vitro, ma una sinergia farmacologica non è stata dimostrata.",
+    "Il docking molecolare predice per la corilagina un'affinità di −13,9 kcal/mol: è una previsione computazionale, non una misura sperimentale."
+  ],
+  evidence_level:"in_vitro",
+  sources:"Chakraborty D. et al., Scientific Reports 2026. DOI: 10.1038/s41598-026-53729-4 — PMID: 42243164",
+  author:"Mattia Nigro", category:"Medicina naturale",
+  tags:["Triphala","Neem","Dengue","Microbiologia"],
+  body:[
+    "La Triphala è una preparazione ayurvedica tradizionale a base di tre frutti essiccati: *Phyllanthus emblica*, *Terminalia bellirica* e *Terminalia chebula*. Il Neem (*Azadirachta indica*) è un'altra pianta molto studiata per i suoi composti bioattivi. Uno studio pubblicato su *Scientific Reports* ha chiesto se estratti di Neem e Triphala possano ostacolare il virus Dengue, almeno in laboratorio.",
+    "## Cosa è stato fatto",
+    "Gli esperimenti sono stati condotti **in vitro**, cioè su cellule coltivate: cellule Vero E6 e macrofagi murini RAW264.7, trattati prima o dopo l'infezione virale. Il risultato principale è la quantità di RNA virale misurata nelle cellule trattate rispetto a quelle non trattate.",
+    "## Cosa è stato osservato",
+    "In cellule Vero E6, il Neem ha ridotto l'RNA virale di circa **25 volte** in pre-trattamento e di circa **160 volte** in post-trattamento. La Triphala lo ha ridotto di circa **40 volte** in pre-trattamento, con una certa variabilità, e di circa **2 volte** in post-trattamento.",
+    "Nei macrofagi murini RAW264.7, alla concentrazione di 100 µg/ml, il Neem ha ridotto l'RNA virale di circa **6 volte** nel saggio post-infezione, mentre la Triphala lo ha ridotto di circa **8 volte** nel saggio pre-infezione. La combinazione dei due estratti ha mostrato la soppressione più forte in vitro; questo però non dimostra una sinergia farmacologica, che richiede analisi dedicate.",
+    "Un'analisi di docking molecolare, cioè una simulazione al computer, predice che la corilagina — un tannino presente nella Triphala — possa legarsi a una proteina virale con un'affinità predetta di **−13,9 kcal/mol**. È un'ipotesi generata dal computer, da verificare sperimentalmente: non è un'affinità misurata.",
+    "## Cosa non significa",
+    "Questi risultati **non** dimostrano che Neem o Triphala curino o prevengano la Dengue nell'uomo. Tra una cellula in coltura e un paziente ci sono assorbimento, metabolismo, dosi raggiungibili, sicurezza ed efficacia clinica: nessuno di questi passaggi è stato verificato in questo studio. In vitro non significa in terapia.",
+    "La domanda resta aperta, ed è proprio questo il punto: i dati giustificano ulteriori ricerche, non conclusioni terapeutiche."
+  ].join("\n\n"),
+  image_url:"", file_url:"",
+  media_url:"https://deinorya.substack.com/p/triphala-tre-frutti-un-virus-e-una",
+  media_type:"substack", editor_choice:true, views:0, status:"pubblicato",
+  published_at:"2026-12-16T19:28:53.000Z", updated_at:"2026-12-16T19:28:53.000Z"
+}];
+
+const DEFAULT_SETTINGS = {
+  social_instagram:"", social_facebook:"", social_x:"", social_youtube:"",
+  social_tiktok:"", social_substack:SUBSTACK_URL, paypal_url:"",
+  trust_chi_siamo:"", trust_politica_editoriale:"", trust_correzioni:"",
+  trust_disclaimer_medico:"", trust_crediti_immagini:""
+};
+
+const TRUST_DEFAULTS = {
+  "chi-siamo":{title:"Chi siamo", key:"trust_chi_siamo",
+    text:"Deinorya Journal è un giornale italiano indipendente di scienza e sanità.\n\nRaccontiamo ricerche e temi di salute con un'attenzione particolare a ciò che le prove mostrano davvero: distinguiamo sempre tra studi in vitro, studi su animali e studi sull'uomo, e citiamo le fonti primarie con DOI o PMID quando disponibili."},
+  "politica-editoriale":{title:"Politica editoriale", key:"trust_politica_editoriale",
+    text:"Ogni articolo e report dichiara il livello di evidenza (in vitro, animale, uomo o revisione), l'autore, le date di pubblicazione e aggiornamento e le fonti.\n\nNon presentiamo risultati preliminari come terapie: un effetto osservato in cellule coltivate non è una cura. I nomi scientifici sono riportati correttamente e le unità di misura sono sempre complete."},
+  "correzioni":{title:"Correzioni", key:"trust_correzioni",
+    text:"Se trovi un errore, segnalacelo: correggiamo in modo trasparente e aggiorniamo la data di aggiornamento del contenuto.\n\nLe correzioni sostanziali vengono indicate nel testo, in modo che i lettori sappiano cosa è cambiato."},
+  "disclaimer-medico":{title:"Disclaimer medico", key:"trust_disclaimer_medico",
+    text:"I contenuti di Deinorya Journal hanno scopo esclusivamente informativo e divulgativo. Non costituiscono consiglio medico, diagnosi o terapia e non sostituiscono il parere di un medico o di un altro professionista sanitario.\n\nNon interrompere né modificare terapie in corso sulla base di quanto leggi qui: per qualsiasi decisione sulla tua salute rivolgiti al tuo medico."},
+  "crediti-immagini":{title:"Crediti delle immagini", key:"trust_crediti_immagini",
+    text:"Le immagini pubblicate su Deinorya Journal sono accompagnate, quando possibile, da autore, fonte e licenza.\n\nSe ritieni che un'immagine sia stata usata senza i dovuti crediti, contattaci e provvederemo a correggere o rimuovere il contenuto."}
+};
+
+/* ---------- utilità ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+function esc(v){
+  return String(v == null ? "" : v)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function safeUrl(u){
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (/^(https?:\/\/|data:image\/|blob:)/i.test(u)) return u;
+  return "";
+}
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+}
+function readingTime(c){
+  const words = String((c.body||"") + " " + (c.summary||"")).trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+function asArray(v){
+  if (Array.isArray(v)) return v;
+  if (typeof v === "string" && v.trim()) return v.split("\n").map(s=>s.trim()).filter(Boolean);
+  return [];
+}
+function renderMarkdown(text){
+  // Markdown leggero e sicuro: prima si fa l'escape, poi si applica la formattazione.
+  const lines = String(text || "").split(/\n/);
+  let html = "", inList = false;
+  const inline = s => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g,"<em>$1</em>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  for (const raw of lines){
+    const line = raw.trim();
+    if (line.startsWith("- ")){
+      if (!inList){ html += "<ul>"; inList = true; }
+      html += "<li>" + inline(line.slice(2)) + "</li>";
+      continue;
+    }
+    if (inList){ html += "</ul>"; inList = false; }
+    if (!line) continue;
+    if (line.startsWith("## ")) html += "<h2>" + inline(line.slice(3)) + "</h2>";
+    else if (line.startsWith("# ")) html += "<h2>" + inline(line.slice(2)) + "</h2>";
+    else html += "<p>" + inline(line) + "</p>";
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+function sourcesHtml(sources){
+  const lines = String(sources || "").split("\n").map(s=>s.trim()).filter(Boolean);
+  if (!lines.length) return "";
+  const items = lines.map(line => {
+    let h = esc(line);
+    h = h.replace(/10\.\d{4,9}\/[^\s,;]+/g, doi =>
+      '<a href="https://doi.org/' + doi.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + doi + "</a>");
+    h = h.replace(/PMID:\s*(\d+)/gi, (m, id) =>
+      'PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>");
+    return "<li>" + h + "</li>";
+  }).join("");
+  return '<div class="sources"><h3 style="margin-top:0">Fonti</h3><ul>' + items + "</ul></div>";
+}
+function socialLinks(){
+  const s = state.settings, out = [];
+  const defs = [["social_instagram","Instagram"],["social_facebook","Facebook"],
+    ["social_x","X"],["social_youtube","YouTube"],["social_tiktok","TikTok"],
+    ["social_substack","Substack"]];
+  for (const [k,label] of defs){
+    const u = safeUrl(s[k]);
+    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + label + "</a>");
+  }
+  return out;
+}
+function paypalHtml(){
+  const u = safeUrl(state.settings.paypal_url);
+  if (!u) return "";
+  return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Sostieni Deinorya Journal con PayPal</a></p>';
+}
+
+/* ---------- dati ---------- */
+function demoLoad(){
+  try{
+    const c = JSON.parse(localStorage.getItem("deinorya_contents_v1") || "null");
+    state.contents = Array.isArray(c) && c.length ? c : JSON.parse(JSON.stringify(SEED));
+  }catch(e){ state.contents = JSON.parse(JSON.stringify(SEED)); }
+  try{
+    state.settings = Object.assign({}, DEFAULT_SETTINGS,
+      JSON.parse(localStorage.getItem("deinorya_settings_v1") || "{}"));
+  }catch(e){ state.settings = Object.assign({}, DEFAULT_SETTINGS); }
+  state.user = localStorage.getItem("deinorya_demo_auth") ? {email:"demo@deinorya.local"} : null;
+}
+function demoSave(){
+  localStorage.setItem("deinorya_contents_v1", JSON.stringify(state.contents));
+  localStorage.setItem("deinorya_settings_v1", JSON.stringify(state.settings));
+}
+async function loadData(){
+  if (DEMO || !sb){ demoLoad(); state.loaded = true; return; }
+  const [cRes, sRes, authRes] = await Promise.all([
+    sb.from("contents").select("*").eq("status","pubblicato")
+      .order("published_at",{ascending:false}),
+    sb.from("settings").select("*"),
+    sb.auth.getSession()
+  ]);
+  state.contents = cRes.data || [];
+  state.settings = Object.assign({}, DEFAULT_SETTINGS);
+  (sRes.data || []).forEach(r => { state.settings[r.key] = r.value; });
+  state.user = authRes.data && authRes.data.session ? authRes.data.session.user : null;
+  state.loaded = true;
+}
+function published(){ return state.contents.filter(c => c.status === "pubblicato"); }
+function allCategories(){
+  const set = new Set(INITIAL_CATEGORIES);
+  state.contents.forEach(c => { if (c.category) set.add(c.category); });
+  return [...set].sort();
+}
+function allTags(){
+  const set = new Set();
+  state.contents.forEach(c => asArray(c.tags).forEach(t => set.add(t)));
+  return [...set].sort();
+}
+function matches(c, q, category, tag){
+  if (category && c.category !== category) return false;
+  if (tag && !asArray(c.tags).includes(tag)) return false;
+  if (q){
+    const hay = [c.title,c.subtitle,c.summary,c.body,c.author,c.category,
+      asArray(c.tags).join(" ")].join(" ").toLowerCase();
+    if (!hay.includes(q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+/* ---------- componenti ---------- */
+function metaHtml(c){
+  const bits = [];
+  bits.push('<span class="badge">' + esc(TYPE_LABEL[c.type] || c.type) + "</span>");
+  if (c.evidence_level && EVIDENCE_LABEL[c.evidence_level])
+    bits.push('<span class="badge evidence">' + esc(EVIDENCE_LABEL[c.evidence_level]) + "</span>");
+  if (c.category) bits.push("<span>" + esc(c.category) + "</span>");
+  if (c.author) bits.push("<span>di " + esc(c.author) + "</span>");
+  if (c.published_at) bits.push("<span>" + esc(fmtDate(c.published_at)) + "</span>");
+  bits.push("<span>" + readingTime(c) + " min di lettura</span>");
+  bits.push("<span>" + (c.views || 0) + " letture</span>");
+  return '<div class="meta">' + bits.join("") + "</div>";
+}
+function mediaHtml(c){
+  const u = safeUrl(c.media_url);
+  if (!u) return "";
+  if (c.media_type === "audio") return '<audio controls preload="metadata" src="' + esc(u) + '"></audio>';
+  if (c.media_type === "video") return '<video controls preload="metadata" src="' + esc(u) + '"></video>';
+  if (c.media_type === "substack")
+    return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta / leggi su Substack</a></p>';
+  if (c.type === "podcast")
+    return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta l\'episodio</a></p>';
+  return "";
+}
+function cardHtml(c){
+  const img = safeUrl(c.image_url);
+  return '<article class="card">' +
+    (img ? '<img src="' + esc(img) + '" alt="">' : "") +
+    metaHtml(c) +
+    '<h3><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a></h3>" +
+    (c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
+    (c.summary ? '<p class="sub">' + esc(c.summary.slice(0,180)) + (c.summary.length>180?"…":"") + "</p>" : "") +
+    (c.type === "podcast" ? mediaHtml(c) : "") +
+    '<div>' + asArray(c.tags).map(t =>
+      '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>" +
+    "</article>";
+}
+function filtersHtml(base, params){
+  const cat = params.get("categoria") || "", tag = params.get("tag") || "";
+  const catOpts = ['<option value="">Tutte le categorie</option>'].concat(
+    allCategories().map(x => '<option' + (x===cat?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+  const tagOpts = ['<option value="">Tutti i tag</option>'].concat(
+    allTags().map(x => '<option' + (x===tag?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+  return '<form class="filters" id="filter-form" data-base="' + esc(base) + '">' +
+    '<select name="categoria" aria-label="Categoria">' + catOpts + "</select>" +
+    '<select name="tag" aria-label="Tag">' + tagOpts + "</select>" +
+    '<button class="btn small" type="submit">Filtra</button>' +
+    (cat || tag ? '<a class="btn ghost small" href="#/' + esc(base) + '">Azzera</a>' : "") +
+    "</form>";
+}
+function bindFilters(){
+  const f = $("#filter-form");
+  if (!f) return;
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(f), p = new URLSearchParams();
+    if (fd.get("categoria")) p.set("categoria", fd.get("categoria"));
+    if (fd.get("tag")) p.set("tag", fd.get("tag"));
+    if (fd.get("q")) p.set("q", fd.get("q"));
+    if (fd.get("tipo")) p.set("tipo", fd.get("tipo"));
+    const qs = p.toString();
+    location.hash = "#/" + f.dataset.base + (qs ? "?" + qs : "");
+  });
+}
+function subscribeBox(){
+  return '<div class="subscribe-box"><h2 style="margin-top:0">Iscriviti alla newsletter</h2>' +
+    '<p class="muted">Articoli e report di scienza e sanità, con fonti e livello di evidenza. La newsletter vive su Substack.</p>' +
+    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti gratis su Substack</a></div>';
+}
+
+/* ---------- pagine pubbliche ---------- */
+function viewHome(){
+  const pub = published();
+  const featured = pub.find(c => c.editor_choice) || pub[0];
+  const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
+  const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
+  let h = '<div class="wrap"><section class="hero">' +
+    "<h1>Scienza e sanità,<br>con le prove in chiaro</h1>" +
+    '<p class="lede">Articoli, report scientifici e podcast. Ogni contenuto dichiara il livello di evidenza e cita le fonti: in vitro non significa in terapia.</p>' +
+    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>';
+  if (featured){
+    h += '<div class="section-title"><h2>Scelta dell\'editore</h2></div>' +
+      '<article class="featured">' + metaHtml(featured) +
+      '<h2><a href="#/contenuto/' + esc(featured.id) + '" style="color:var(--navy)">' + esc(featured.title) + "</a></h2>" +
+      (featured.subtitle ? '<p class="lede">' + esc(featured.subtitle) + "</p>" : "") +
+      (featured.summary ? "<p>" + esc(featured.summary) + "</p>" : "") +
+      '<p><a class="btn ghost" href="#/contenuto/' + esc(featured.id) + '">Leggi l\'articolo</a></p></article>';
+  }
+  h += subscribeBox();
+  if (mostRead.length)
+    h += '<div class="section-title"><h2>I più letti</h2></div><div class="cards">' +
+      mostRead.map(cardHtml).join("") + "</div>";
+  if (latest.length)
+    h += '<div class="section-title"><h2>Ultimi contenuti</h2></div><div class="cards">' +
+      latest.map(cardHtml).join("") + "</div>";
+  if (!pub.length) h += '<div class="empty">Nessun contenuto pubblicato per ora.</div>';
+  return h + "</div>";
+}
+function viewList(type, params){
+  const titles = {articolo:"Articoli", report:"Report scientifici", podcast:"Podcast"};
+  const intros = {
+    articolo:"Divulgazione scientifica con sintesi, punti chiave, livello di evidenza e fonti.",
+    report:"Report scientifici scaricabili in PDF, con metodo, risultati e limiti dichiarati.",
+    podcast:"Episodi audio e video: ascoltali qui oppure su Substack."
+  };
+  const items = published().filter(c => c.type === type &&
+    matches(c, "", params.get("categoria") || "", params.get("tag") || ""));
+  return '<div class="wrap"><h1>' + titles[type] + '</h1><p class="lede">' + intros[type] + "</p>" +
+    filtersHtml(TYPE_ROUTE[type], params) +
+    (items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
+                  : '<div class="empty">Nessun contenuto in questa sezione con i filtri scelti.</div>') +
+    subscribeBox() + "</div>";
+}
+async function incrementViews(c){
+  const key = "deinorya_viewed_" + c.id;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  c.views = (c.views || 0) + 1;
+  if (DEMO || !sb){ demoSave(); return; }
+  try{ await sb.rpc("increment_views", {content_id: c.id}); }catch(e){ /* contatore non critico */ }
+}
+function viewDetail(id){
+  const c = state.contents.find(x => String(x.id) === String(id) && x.status === "pubblicato");
+  if (!c) return '<div class="wrap"><div class="empty"><h1>Contenuto non trovato</h1><p><a href="#/">Torna alla home</a></p></div></div>';
+  incrementViews(c);
+  const img = safeUrl(c.image_url), file = safeUrl(c.file_url);
+  const kp = asArray(c.key_points);
+  const related = published().filter(x => x.id !== c.id &&
+    (x.category === c.category || asArray(x.tags).some(t => asArray(c.tags).includes(t)))).slice(0,3);
+  const socials = socialLinks();
+  let h = '<article class="reading">' + metaHtml(c) +
+    "<h1>" + esc(c.title) + "</h1>" +
+    (c.subtitle ? '<p class="lede">' + esc(c.subtitle) + "</p>" : "") +
+    '<div class="meta"><span>di <strong>' + esc(c.author || "Deinorya Journal") + "</strong></span>" +
+    (c.published_at ? "<span>Pubblicato il " + esc(fmtDate(c.published_at)) + "</span>" : "") +
+    (c.updated_at ? "<span>Aggiornato il " + esc(fmtDate(c.updated_at)) + "</span>" : "") +
+    "<span>" + readingTime(c) + " min di lettura</span><span>" + (c.views || 0) + " letture</span></div>";
+  if (img) h += '<p><img src="' + esc(img) + '" alt="" style="width:100%;border-radius:14px"></p>';
+  if (c.summary) h += '<div class="summary"><strong>Sintesi.</strong> ' + esc(c.summary) + "</div>";
+  if (kp.length) h += '<div class="keypoints"><h3>Punti chiave</h3><ul>' +
+    kp.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div>";
+  h += mediaHtml(c);
+  h += '<div class="article-body">' + renderMarkdown(c.body) + "</div>";
+  if (file) h += '<p class="no-print"><a class="btn ghost" href="' + esc(file) +
+    '" target="_blank" rel="noopener">📎 Apri il file allegato</a></p>';
+  if (c.type === "report")
+    h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
+      '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
+  h += sourcesHtml(c.sources);
+  h += '<div>' + asArray(c.tags).map(t =>
+    '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>";
+  if (socials.length || paypalHtml())
+    h += '<div class="panel no-print"><h3 style="margin-top:0">Segui Deinorya Journal</h3>' +
+      '<div class="socials">' + socials.join("") + "</div>" + paypalHtml() + "</div>";
+  h += subscribeBox();
+  if (related.length)
+    h += '<div class="section-title"><h2>Contenuti correlati</h2></div><div class="cards">' +
+      related.map(cardHtml).join("") + "</div>";
+  return h + "</article>";
+}
+function viewSearch(params){
+  const q = params.get("q") || "", tipo = params.get("tipo") || "";
+  const items = published().filter(c =>
+    (!tipo || c.type === tipo) &&
+    matches(c, q, params.get("categoria") || "", params.get("tag") || ""));
+  const typeOpts = ['<option value="">Tutti i tipi</option>'].concat(
+    Object.keys(TYPE_LABEL).map(t => '<option' + (t===tipo?" selected":"") +
+      ' value="' + t + '">' + TYPE_LABEL[t] + "</option>")).join("");
+  const cat = params.get("categoria") || "", tag = params.get("tag") || "";
+  const catOpts = ['<option value="">Tutte le categorie</option>'].concat(
+    allCategories().map(x => '<option' + (x===cat?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+  const tagOpts = ['<option value="">Tutti i tag</option>'].concat(
+    allTags().map(x => '<option' + (x===tag?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+  return '<div class="wrap"><h1>Ricerca</h1>' +
+    '<form class="filters" id="filter-form" data-base="ricerca">' +
+    '<input type="search" name="q" placeholder="Cerca per parola chiave…" value="' + esc(q) + '">' +
+    '<select name="tipo">' + typeOpts + '</select>' +
+    '<select name="categoria">' + catOpts + '</select>' +
+    '<select name="tag">' + tagOpts + '</select>' +
+    '<button class="btn small" type="submit">Cerca</button></form>' +
+    '<p class="muted sans">' + items.length + (items.length === 1 ? " risultato" : " risultati") + "</p>" +
+    (items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
+                  : '<div class="empty">Nessun risultato. Prova con un\'altra parola.</div>') + "</div>";
+}
+function viewArchive(){
+  const groups = {};
+  published().forEach(c => {
+    const d = c.published_at ? new Date(c.published_at) : null;
+    const key = d && !isNaN(d)
+      ? d.toLocaleDateString("it-IT",{month:"long",year:"numeric"}) : "Senza data";
+    (groups[key] = groups[key] || []).push(c);
+  });
+  let h = '<div class="wrap"><h1>Archivio</h1><p class="lede">Tutti i contenuti pubblicati, mese per mese.</p>';
+  const keys = Object.keys(groups);
+  if (!keys.length) h += '<div class="empty">Archivio vuoto per ora.</div>';
+  for (const k of keys){
+    h += '<section class="archive-month"><h2 style="text-transform:capitalize">' + esc(k) + "</h2><ul>" +
+      groups[k].map(c => '<li><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a> " +
+        '<span class="muted small">(' + esc(TYPE_LABEL[c.type] || c.type) +
+        (c.published_at ? ", " + esc(fmtDate(c.published_at)) : "") + ")</span></li>").join("") +
+      "</ul></section>";
+  }
+  return h + "</div>";
+}
+function viewTrust(slug){
+  const t = TRUST_DEFAULTS[slug];
+  const custom = String(state.settings[t.key] || "").trim();
+  return '<div class="reading"><h1>' + esc(t.title) + "</h1>" +
+    '<div class="article-body">' + renderMarkdown(custom || t.text) + "</div>" +
+    subscribeBox() + "</div>";
+}
+
+/* ---------- login e dashboard ---------- */
+function viewLogin(){
+  if (state.user)
+    return '<div class="reading"><h1>Sei già dentro</h1><p>Sei collegato come ' +
+      esc(state.user.email || "editore") + '.</p><p><a class="btn" href="#/dashboard">Vai alla dashboard</a></p></div>';
+  let h = '<div class="reading"><h1>Login editoriale</h1>';
+  if (DEMO){
+    h += '<div class="notice"><strong>Modalità demo.</strong> Supabase non è ancora configurato in <code>config.js</code>, ' +
+      'quindi puoi entrare in una dashboard di prova: le modifiche restano solo in questo browser (localStorage) e non sono pubbliche.</div>' +
+      '<p><button class="btn" id="demo-login">Entra nella dashboard demo</button></p>';
+  } else {
+    h += '<p class="lede">Accesso riservato all\'editore.</p>' +
+      '<form id="login-form"><div class="field"><label for="li-email">Email</label>' +
+      '<input type="email" id="li-email" required autocomplete="username"></div>' +
+      '<div class="field"><label for="li-pass">Password</label>' +
+      '<input type="password" id="li-pass" required autocomplete="current-password"></div>' +
+      '<div id="login-error"></div>' +
+      '<button class="btn" type="submit">Accedi</button></form>';
+  }
+  return h + "</div>";
+}
+function bindLogin(){
+  const demoBtn = $("#demo-login");
+  if (demoBtn) demoBtn.addEventListener("click", () => {
+    localStorage.setItem("deinorya_demo_auth","1");
+    state.user = {email:"demo@deinorya.local"};
+    location.hash = "#/dashboard"; render();
+  });
+  const f = $("#login-form");
+  if (f) f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const {data, error} = await sb.auth.signInWithPassword({
+      email: $("#li-email").value.trim(), password: $("#li-pass").value});
+    if (error){ $("#login-error").innerHTML = '<div class="error">Accesso non riuscito: ' + esc(error.message) + "</div>"; return; }
+    state.user = data.user; state.dashContents = null;
+    location.hash = "#/dashboard"; render();
+  });
+}
+async function dashData(){
+  if (DEMO || !sb) return state.contents;
+  if (state.dashContents) return state.dashContents;
+  const {data} = await sb.from("contents").select("*").order("updated_at",{ascending:false});
+  state.dashContents = data || [];
+  return state.dashContents;
+}
+function field(label, inner){ return '<div class="field"><label>' + label + "</label>" + inner + "</div>"; }
+function input(name, value, type){
+  return '<input type="' + (type || "text") + '" name="' + name + '" value="' + esc(value || "") + '">';
+}
+function editorForm(c){
+  c = c || {type:"articolo", status:"bozza", key_points:[], tags:[], evidence_level:"", media_type:""};
+  const sel = (name, options, value) => '<select name="' + name + '">' + options.map(([v,l]) =>
+    '<option value="' + v + '"' + (v === value ? " selected" : "") + ">" + l + "</option>").join("") + "</select>";
+  const pubLocal = c.published_at ? String(c.published_at).slice(0,16) : "";
+  return '<form id="content-form" class="panel"><h2 style="margin-top:0">' +
+    (c.id ? "Modifica contenuto" : "Nuovo contenuto") + "</h2>" +
+    '<input type="hidden" name="id" value="' + esc(c.id || "") + '">' +
+    '<div class="grid2">' +
+    field("Tipo", sel("type",[["articolo","Articolo"],["report","Report scientifico"],["podcast","Podcast"]],c.type)) +
+    field("Stato", sel("status",[["bozza","Bozza"],["pubblicato","Pubblicato"]],c.status)) +
+    "</div>" +
+    field("Titolo *", input("title", c.title)) +
+    field("Sottotitolo", input("subtitle", c.subtitle)) +
+    field("Sintesi iniziale", '<textarea name="summary">' + esc(c.summary || "") + "</textarea>") +
+    field("Punti chiave (uno per riga)",
+      '<textarea name="key_points">' + esc(asArray(c.key_points).join("\n")) + "</textarea>") +
+    '<div class="grid2">' +
+    field("Livello di evidenza", sel("evidence_level",
+      [["","—"],["in_vitro","In vitro"],["animale","Animale"],["uomo","Uomo"],["revisione","Revisione"]], c.evidence_level || "")) +
+    field("Autore", input("author", c.author)) +
+    field("Categoria (libera: puoi crearne di nuove)", input("category", c.category)) +
+    field("Tag (separati da virgola)", input("tags", asArray(c.tags).join(", "))) +
+    "</div>" +
+    field("Fonti (una per riga, con DOI/PMID)",
+      '<textarea name="sources">' + esc(c.sources || "") + "</textarea>") +
+    '<div class="field"><label>Testo</label>' +
+    '<div class="toolbar">' +
+    '<button type="button" data-md="**" data-md2="**"><strong>Grassetto</strong></button>' +
+    '<button type="button" data-md="*" data-md2="*"><em>Corsivo</em></button>' +
+    '<button type="button" data-md="## " data-md2="">Titolo sezione</button>' +
+    '<button type="button" data-md="- " data-md2="">Elenco</button>' +
+    '<button type="button" id="preview-btn">Anteprima</button></div>' +
+    '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
+    '<div id="preview" class="panel" style="display:none"></div></div>' +
+    '<div class="grid2">' +
+    field("URL immagine di copertina", input("image_url", c.image_url, "url")) +
+    field("…oppure carica un'immagine (max 50 MB)", '<input type="file" id="up-image" accept="image/*">') +
+    field("URL file allegato (PDF/documento)", input("file_url", c.file_url, "url")) +
+    field("…oppure carica un file indipendente (max 50 MB)", '<input type="file" id="up-file">') +
+    field("URL media podcast (file audio/video o link Substack)", input("media_url", c.media_url, "url")) +
+    field("…oppure carica audio/video (max 50 MB)", '<input type="file" id="up-media" accept="audio/*,video/*">') +
+    "</div>" +
+    '<div class="grid2">' +
+    field("Tipo media", sel("media_type",
+      [["","—"],["audio","Audio (player)"],["video","Video (player)"],["substack","Link Substack"],["link","Link esterno"]], c.media_type || "")) +
+    field("Data di pubblicazione", '<input type="datetime-local" name="published_at" value="' + esc(pubLocal) + '">') +
+    "</div>" +
+    '<div class="field"><label><input type="checkbox" name="editor_choice"' +
+      (c.editor_choice ? " checked" : "") + '> Scelta dell\'editore (in evidenza in home)</label></div>' +
+    '<div id="form-msg"></div>' +
+    '<p><button class="btn" type="submit">Salva</button> ' +
+    '<button class="btn ghost" type="button" id="cancel-edit">Annulla</button></p></form>';
+}
+function settingsForm(){
+  const s = state.settings;
+  const trustField = (key, label) => field(label + " (vuoto = testo predefinito)",
+    '<textarea name="' + key + '">' + esc(s[key] || "") + "</textarea>");
+  return '<form id="settings-form" class="panel"><h2 style="margin-top:0">Impostazioni sito</h2>' +
+    '<div class="grid2">' +
+    field("Instagram (URL)", input("social_instagram", s.social_instagram, "url")) +
+    field("Facebook (URL)", input("social_facebook", s.social_facebook, "url")) +
+    field("X (URL)", input("social_x", s.social_x, "url")) +
+    field("YouTube (URL)", input("social_youtube", s.social_youtube, "url")) +
+    field("TikTok (URL)", input("social_tiktok", s.social_tiktok, "url")) +
+    field("Substack (URL)", input("social_substack", s.social_substack, "url")) +
+    "</div>" +
+    field("Link PayPal donazioni/abbonamenti (URL)", input("paypal_url", s.paypal_url, "url")) +
+    "<h3>Pagine di fiducia</h3>" +
+    trustField("trust_chi_siamo","Chi siamo") +
+    trustField("trust_politica_editoriale","Politica editoriale") +
+    trustField("trust_correzioni","Correzioni") +
+    trustField("trust_disclaimer_medico","Disclaimer medico") +
+    trustField("trust_crediti_immagini","Crediti delle immagini") +
+    '<div id="settings-msg"></div>' +
+    '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
+}
+async function viewDashboard(){
+  if (!state.user){
+    location.hash = "#/login";
+    return '<div class="wrap"><p class="muted">Reindirizzamento al login…</p></div>';
+  }
+  const items = await dashData();
+  let h = '<div class="wrap"><h1>Dashboard editoriale</h1>' +
+    '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
+    (DEMO ? " — modalità demo, modifiche solo in questo browser" : "") + "</p>" +
+    '<p><button class="btn" id="new-content">+ Nuovo contenuto</button> ' +
+    '<button class="btn ghost" id="logout">Esci</button></p>' +
+    '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
+    '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
+  if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
+  else {
+    h += '<table class="list"><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Letture</th><th>Azioni</th></tr>' +
+      items.map(c => "<tr><td><strong>" + esc(c.title) + '</strong><br><span class="muted">' +
+        esc(c.category || "") + "</span></td><td>" + esc(TYPE_LABEL[c.type] || c.type) + "</td><td>" +
+        (c.status === "pubblicato" ? '<span class="badge">Pubblicato</span>' : '<span class="badge draft">Bozza</span>') +
+        "</td><td>" + (c.views || 0) + '</td><td style="white-space:nowrap">' +
+        '<button class="btn ghost small" data-edit="' + esc(c.id) + '">Modifica</button> ' +
+        (c.status === "pubblicato"
+          ? '<a class="btn ghost small" href="#/contenuto/' + esc(c.id) + '">Vedi</a> ' : "") +
+        '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
+      "</table>";
+  }
+  h += "</div>" + settingsForm() + "</div>";
+  return h;
+}
+async function uploadFile(file, targetInputName, mediaType){
+  const msg = $("#form-msg");
+  if (!file) return;
+  if (file.size > MAX_FILE){
+    msg.innerHTML = '<div class="error">File troppo grande: il limite è 50 MB. Per file più grandi usa un link esterno (es. Substack).</div>';
+    return;
+  }
+  const inputEl = document.querySelector('[name="' + targetInputName + '"]');
+  if (DEMO || !sb){
+    // In demo il file resta nel browser come data URL (solo per anteprima locale).
+    const reader = new FileReader();
+    reader.onload = () => {
+      inputEl.value = reader.result;
+      if (mediaType) document.querySelector('[name="media_type"]').value = mediaType;
+      msg.innerHTML = '<div class="notice">File “' + esc(file.name) + '” caricato in modalità demo (solo in questo browser).</div>';
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+  msg.innerHTML = '<div class="notice">Caricamento di “' + esc(file.name) + '” in corso…</div>';
+  const path = Date.now() + "-" + file.name.replace(/[^\w.\-]+/g, "_");
+  const {error} = await sb.storage.from("media").upload(path, file, {upsert:false});
+  if (error){ msg.innerHTML = '<div class="error">Caricamento non riuscito: ' + esc(error.message) + "</div>"; return; }
+  const {data} = sb.storage.from("media").getPublicUrl(path);
+  inputEl.value = data.publicUrl;
+  if (mediaType) document.querySelector('[name="media_type"]').value = mediaType;
+  msg.innerHTML = '<div class="notice">File caricato: ' + esc(file.name) + "</div>";
+}
+function bindDashboard(){
+  const logout = $("#logout");
+  if (logout) logout.addEventListener("click", async () => {
+    if (DEMO || !sb){ localStorage.removeItem("deinorya_demo_auth"); }
+    else await sb.auth.signOut();
+    state.user = null; state.dashContents = null; state.editing = null;
+    location.hash = "#/"; render();
+  });
+  const newBtn = $("#new-content");
+  if (newBtn) newBtn.addEventListener("click", () => { state.editing = {}; render(); });
+  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", async () => {
+    const items = await dashData();
+    state.editing = items.find(c => String(c.id) === b.dataset.edit) || {};
+    render(); window.scrollTo(0,0);
+  }));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Eliminare definitivamente questo contenuto?")) return;
+    if (DEMO || !sb){
+      state.contents = state.contents.filter(c => String(c.id) !== b.dataset.del);
+      demoSave();
+    } else {
+      const {error} = await sb.from("contents").delete().eq("id", b.dataset.del);
+      if (error){ alert("Eliminazione non riuscita: " + error.message); return; }
+      state.dashContents = null;
+      await loadData();
+    }
+    state.editing = null; render();
+  }));
+  const cancel = $("#cancel-edit");
+  if (cancel) cancel.addEventListener("click", () => { state.editing = null; render(); });
+
+  document.querySelectorAll(".toolbar [data-md]").forEach(b => b.addEventListener("click", () => {
+    const ta = $("#body-editor");
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const selected = ta.value.slice(start, end) || "testo";
+    ta.value = ta.value.slice(0, start) + b.dataset.md + selected + (b.dataset.md2 || "") + ta.value.slice(end);
+    ta.focus();
+  }));
+  const prevBtn = $("#preview-btn");
+  if (prevBtn) prevBtn.addEventListener("click", () => {
+    const p = $("#preview");
+    p.style.display = p.style.display === "none" ? "block" : "none";
+    p.innerHTML = "<h3>Anteprima</h3>" + renderMarkdown($("#body-editor").value);
+  });
+  const up = (id, target, mediaType) => {
+    const el = $(id);
+    if (el) el.addEventListener("change", () => {
+      const f = el.files[0];
+      const mt = mediaType === "auto"
+        ? (f && f.type.startsWith("video") ? "video" : "audio") : mediaType;
+      uploadFile(f, target, mt);
+    });
+  };
+  up("#up-image", "image_url", null);
+  up("#up-file", "file_url", null);
+  up("#up-media", "media_url", "auto");
+
+  const form = $("#content-form");
+  if (form) form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const now = new Date().toISOString();
+    const payload = {
+      type: fd.get("type"), status: fd.get("status"),
+      title: String(fd.get("title") || "").trim(),
+      subtitle: fd.get("subtitle") || "", summary: fd.get("summary") || "",
+      key_points: String(fd.get("key_points") || "").split("\n").map(s=>s.trim()).filter(Boolean),
+      evidence_level: fd.get("evidence_level") || "", sources: fd.get("sources") || "",
+      author: fd.get("author") || "", category: String(fd.get("category") || "").trim(),
+      tags: String(fd.get("tags") || "").split(",").map(s=>s.trim()).filter(Boolean),
+      body: fd.get("body") || "", image_url: fd.get("image_url") || "",
+      file_url: fd.get("file_url") || "", media_url: fd.get("media_url") || "",
+      media_type: fd.get("media_type") || "",
+      editor_choice: !!fd.get("editor_choice"),
+      published_at: fd.get("published_at")
+        ? new Date(fd.get("published_at")).toISOString()
+        : (fd.get("status") === "pubblicato" ? now : null),
+      updated_at: now
+    };
+    if (!payload.title){ $("#form-msg").innerHTML = '<div class="error">Il titolo è obbligatorio.</div>'; return; }
+    const id = fd.get("id");
+    if (DEMO || !sb){
+      if (id){
+        const i = state.contents.findIndex(c => String(c.id) === String(id));
+        if (i >= 0) state.contents[i] = Object.assign({}, state.contents[i], payload);
+      } else {
+        payload.id = "demo-" + Date.now(); payload.views = 0;
+        state.contents.unshift(payload);
+      }
+      demoSave();
+    } else if (id) {
+      const {error} = await sb.from("contents").update(payload).eq("id", id);
+      if (error){ $("#form-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
+      state.dashContents = null; await loadData();
+    } else {
+      const {error} = await sb.from("contents").insert(payload);
+      if (error){ $("#form-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
+      state.dashContents = null; await loadData();
+    }
+    state.editing = null; render();
+  });
+
+  const sForm = $("#settings-form");
+  if (sForm) sForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fd = new FormData(sForm), rows = [];
+    for (const [k, v] of fd.entries()){ state.settings[k] = v; rows.push({key:k, value:v}); }
+    if (DEMO || !sb){ demoSave(); }
+    else {
+      const {error} = await sb.from("settings").upsert(rows);
+      if (error){ $("#settings-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
+    }
+    renderChrome();
+    $("#settings-msg").innerHTML = '<div class="notice">Impostazioni salvate.</div>';
+  });
+}
+
+/* ---------- router ---------- */
+function renderChrome(){
+  $("#demo-banner").innerHTML = DEMO
+    ? '<div class="demo-banner">Modalità demo: Supabase non è ancora collegato (vedi config.js). I contenuti di prova restano in questo browser.</div>'
+    : "";
+  const socials = socialLinks();
+  $("#footer-socials").innerHTML = socials.join("");
+  const pay = safeUrl(state.settings.paypal_url);
+  $("#footer-paypal").innerHTML = pay
+    ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
+  const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
+  $("#subscribe-top").href = sub;
+  $("#nav-login").textContent = state.user ? "Dashboard" : "Login editoriale";
+  $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
+}
+async function render(){
+  if (!state.loaded) await loadData();
+  renderChrome();
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const params = new URLSearchParams(queryPart || "");
+  const seg = pathPart.split("/").filter(Boolean);
+  const route = seg[0] || "";
+  document.querySelectorAll("#main-nav a").forEach(a =>
+    a.classList.toggle("active", a.dataset.route === route));
+  const app = $("#app");
+  window.scrollTo(0, 0);
+  if (route === "") app.innerHTML = viewHome();
+  else if (route === "articoli") app.innerHTML = viewList("articolo", params);
+  else if (route === "report") app.innerHTML = viewList("report", params);
+  else if (route === "podcast") app.innerHTML = viewList("podcast", params);
+  else if (route === "contenuto") app.innerHTML = viewDetail(seg[1] || "");
+  else if (route === "ricerca") app.innerHTML = viewSearch(params);
+  else if (route === "archivio") app.innerHTML = viewArchive();
+  else if (TRUST_DEFAULTS[route]) app.innerHTML = viewTrust(route);
+  else if (route === "login"){ app.innerHTML = viewLogin(); bindLogin(); }
+  else if (route === "dashboard"){ app.innerHTML = await viewDashboard(); bindDashboard(); }
+  else app.innerHTML = '<div class="wrap"><div class="empty"><h1>Pagina non trovata</h1><p><a href="#/">Torna alla home</a></p></div></div>';
+  bindFilters();
+  const titles = {"":"Deinorya Journal — Scienza e sanità", articoli:"Articoli — Deinorya Journal",
+    report:"Report scientifici — Deinorya Journal", podcast:"Podcast — Deinorya Journal",
+    ricerca:"Ricerca — Deinorya Journal", archivio:"Archivio — Deinorya Journal",
+    login:"Login editoriale — Deinorya Journal", dashboard:"Dashboard — Deinorya Journal"};
+  document.title = titles[route] || "Deinorya Journal";
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
