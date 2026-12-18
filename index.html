@@ -548,7 +548,7 @@ async function loadData(){
     sb.from("contents").select("*").eq("status","pubblicato")
       .order("published_at",{ascending:false}),
     sb.from("settings").select("*"),
-    sb.from("profiles").select("id,display_name,bio,avatar_url,role"),
+    sb.from("profiles").select("id,display_name,bio,avatar_url,role,email"),
     sb.auth.getSession()
   ]);
   state.profiles = pRes.data || [];
