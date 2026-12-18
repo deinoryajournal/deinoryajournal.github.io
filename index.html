@@ -673,6 +673,10 @@ function viewDetail(id){
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTxt + "%20" + shareUrl + '">WhatsApp</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '">Facebook</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '">X</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://bsky.app/intent/compose?text=' + shareTxt + "%20" + shareUrl + '">Bluesky</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareTxt + '">Telegram</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '">LinkedIn</a> ' +
+    '<button class="btn ghost small" data-native-share>Instagram</button> ' +
     '<button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia link</button></p>' +
     '<p><button class="btn small" data-share-card="post">Grafica post</button> ' +
     '<button class="btn small" data-share-card="storia">Grafica storia</button></p></div>';
