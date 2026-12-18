@@ -179,6 +179,7 @@ body.admin h1,body.admin h2,body.admin h3{font-family:inherit;font-weight:600;co
 #wp-adminbar a{color:#eee;text-decoration:none;margin-right:18px}
 #wp-adminbar a:hover{color:#72aee6}
 body.admin #wp-adminbar{display:block}
+body.admin #masthead-toggle{display:block !important}
 .wp-sidebar{background:#1d2327;color:#eee;border-radius:4px;padding:14px;margin:22px 0}
 .wp-sidebar a{color:#eee;text-decoration:none;display:inline-block;margin:4px 14px 4px 0}
 .wp-sidebar a:hover{color:#72aee6}
@@ -205,7 +206,8 @@ blockquote{color:#111}
 <body>
 <div id="wp-adminbar" style="display:none"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
-<header class="site">
+<button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
+<header class="site" id="site-header">
   <div class="wrap">
     <div class="topbar">
       <a class="brand" href="#/" id="brand">Deinorya Journal</a>
@@ -1412,6 +1414,14 @@ document.addEventListener("submit", async e => {
   }
 });
 document.addEventListener("click", async e => {
+  if (e.target.id === "masthead-toggle"){
+    const h = document.querySelector("#site-header");
+    const hidden = h.style.display === "none";
+    h.style.display = hidden ? "" : "none";
+    e.target.textContent = hidden ? "▲ Nascondi testata" : "▼ Mostra testata";
+    e.target.setAttribute("aria-expanded", hidden ? "true" : "false");
+    return;
+  }
   if (e.target.id === "quick-save"){
     const t = document.querySelector("#quick-draft");
     if (t){ localStorage.setItem("deinorya-quick-draft", t.value);
