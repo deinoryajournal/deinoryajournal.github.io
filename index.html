@@ -97,7 +97,7 @@ h3{font-size:22px;color:var(--navy);margin:1em 0 .4em}
   border-bottom:1px solid var(--line);padding:18px 0;margin:24px 0}
 .sources{background:var(--paper);border:1px solid var(--line);border-radius:12px;
   padding:16px 22px;margin:28px 0;font-size:16px}
-.article-body p{margin:1em 0}
+.reading{max-width:680px}.reading h1{font-size:clamp(28px,4vw,40px);line-height:1.15}.article-body{font-size:17px;line-height:1.65}.article-body p{margin:.9em 0}.summary{font-size:17px}.lede{font-size:19px}
 .article-body img{max-width:100%;border-radius:12px}
 audio,video{width:100%;margin:14px 0;border-radius:12px;background:#000}
 audio{background:transparent}
@@ -535,6 +535,7 @@ function authorLink(c){
   if (c.author_id) return '<a href="#/autore/' + esc(c.author_id) + '">' + esc(name) + "</a>";
   return esc(name);
 }
+function slugOf(c){ return String(c.title||"contenuto").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70) || String(c.id); }
 function published(){ return state.contents.filter(c => c.status === "pubblicato"); }
 function allCategories(){
   const set = new Set(INITIAL_CATEGORIES);
@@ -596,7 +597,7 @@ function cardHtml(c, compact){
   return '<article class="card">' +
     (img ? '<img src="' + esc(img) + '" alt="">' : "") +
     metaHtml(c) +
-    '<h3><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a></h3>" +
+    '<h3><a href="#/contenuto/' + slugOf(c) + '">' + esc(c.title) + "</a></h3>" +
     (!compact && c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
     (!compact && c.summary ? '<p class="sub">' + esc(c.summary.slice(0,110)) + (c.summary.length>110?"…":"") + "</p>" : "") +
     (c.type === "podcast" ? mediaHtml(c) : "") +
@@ -648,12 +649,12 @@ function viewHome(){
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
   const homePlayer = homePod
     ? '<div class="panel" style="text-align:left"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Ultimo podcast</p>' +
-      '<h3 style="margin:6px 0"><a href="#/contenuto/' + esc(homePod.id) + '">' + esc(homePod.title) + "</a></h3>" +
+      '<h3 style="margin:6px 0"><a href="#/contenuto/' + slugOf(homePod) + '">' + esc(homePod.title) + "</a></h3>" +
       (homePod.media_url && homePod.media_type === "video"
         ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:4px" src="' + esc(homePod.media_url) + '"></video>'
         : homePod.media_url && homePod.media_type !== "substack"
         ? scPlayerHtml(homePod)
-        : '<p><a class="btn ghost" href="#/contenuto/' + esc(homePod.id) + '">▶ Ascolta l\'episodio</a></p>') + "</div>"
+        : '<p><a class="btn ghost" href="#/contenuto/' + slugOf(homePod) + '">▶ Ascolta l\'episodio</a></p>') + "</div>"
     : '<div style="text-align:center"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Podcast</p>' +
       '<h3 style="margin:6px 0">Il primo episodio sta arrivando</h3>' + scPlayerHtml(null) + "</div>";
   let h = '<div class="wrap"><p class="dateline sans">' + esc(today) + ' · Deinorya Journal</p>' + homePlayer + '<section class="hero">' +
@@ -664,10 +665,10 @@ function viewHome(){
   if (featured){
     h += '<div class="section-title"><h2>Scelta dell\'editore</h2></div>' +
       '<article class="featured">' + metaHtml(featured) +
-      '<h2><a href="#/contenuto/' + esc(featured.id) + '" style="color:var(--navy)">' + esc(featured.title) + "</a></h2>" +
+      '<h2><a href="#/contenuto/' + slugOf(featured) + '" style="color:var(--navy)">' + esc(featured.title) + "</a></h2>" +
       (featured.subtitle ? '<p class="lede">' + esc(featured.subtitle) + "</p>" : "") +
       (featured.summary ? "<p>" + esc(featured.summary) + "</p>" : "") +
-      '<p><a class="btn ghost" href="#/contenuto/' + esc(featured.id) + '">Leggi l\'articolo</a></p></article>';
+      '<p><a class="btn ghost" href="#/contenuto/' + slugOf(featured) + '">Leggi l\'articolo</a></p></article>';
   }
   h += subscribeBox();
   if (mostRead.length)
@@ -680,11 +681,11 @@ function viewHome(){
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
   if (lastPod){
     h += '<div class="section-title"><h2>Ultimo podcast</h2></div><div class="panel"><h3 style="margin-top:0">' +
-      '<a href="#/contenuto/' + esc(lastPod.id) + '">' + esc(lastPod.title) + "</a></h3>" +
+      '<a href="#/contenuto/' + slugOf(lastPod) + '">' + esc(lastPod.title) + "</a></h3>" +
       (lastPod.summary ? "<p>" + esc(lastPod.summary) + "</p>" : "") +
       (lastPod.media_url && lastPod.media_type !== "substack"
         ? '<audio controls preload="none" style="width:100%" src="' + esc(lastPod.media_url) + '"></audio>'
-        : '<p><a class="btn ghost" href="#/contenuto/' + esc(lastPod.id) + '">Ascolta l\'episodio</a></p>') + "</div>";
+        : '<p><a class="btn ghost" href="#/contenuto/' + slugOf(lastPod) + '">Ascolta l\'episodio</a></p>') + "</div>";
   }
   const recommended = pub.filter(c => c.editor_choice).slice(0,3);
   if (recommended.length > 1)
@@ -725,7 +726,7 @@ async function incrementViews(c){
   try{ await sb.rpc("increment_views", {content_id: c.id}); }catch(e){ /* contatore non critico */ }
 }
 function viewDetail(id){
-  const c = state.contents.find(x => String(x.id) === String(id) && x.status === "pubblicato");
+  const c = state.contents.find(x => (String(x.id) === String(id) || slugOf(x) === String(id)) && x.status === "pubblicato");
   if (!c) return '<div class="wrap"><div class="empty"><h1>Contenuto non trovato</h1><p><a href="#/">Torna alla home</a></p></div></div>';
   incrementViews(c);
   const img = safeUrl(c.image_url), file = safeUrl(c.file_url);
@@ -828,7 +829,7 @@ function viewArchive(){
   if (!keys.length) h += '<div class="empty">Archivio vuoto per ora.</div>';
   for (const k of keys){
     h += '<section class="archive-month"><h2 style="text-transform:capitalize">' + esc(k) + "</h2><ul>" +
-      groups[k].map(c => '<li><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a> " +
+      groups[k].map(c => '<li><a href="#/contenuto/' + slugOf(c) + '">' + esc(c.title) + "</a> " +
         '<span class="muted small">(' + esc(TYPE_LABEL[c.type] || c.type) +
         (c.published_at ? ", " + esc(fmtDate(c.published_at)) : "") + ")</span></li>").join("") +
       "</ul></section>";
@@ -1137,7 +1138,7 @@ async function viewDashboard(page){
         "</td><td>" + (c.views || 0) + '</td><td style="white-space:nowrap">' +
         '<button class="btn ghost small" data-edit="' + esc(c.id) + '">Modifica</button> ' +
         (c.status === "pubblicato"
-          ? '<a class="btn ghost small" href="#/contenuto/' + esc(c.id) + '">Vedi</a> ' : "") +
+          ? '<a class="btn ghost small" href="#/contenuto/' + slugOf(c) + '">Vedi</a> ' : "") +
         '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
       "</table>";
   }
@@ -1441,7 +1442,7 @@ function renderChrome(){
     ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
   const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
   $("#subscribe-top").href = sub; $("#subscribe-top").innerHTML = SUB_ICON + "Iscriviti";
-  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title);
+  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title); nl.innerHTML = state.user ? "🔑 Dashboard" : "🔑";
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
 function viewSetPassword(){
@@ -1701,7 +1702,7 @@ document.addEventListener("click", async e => {
     }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0,3);
     if (hits.length){
       say("Nel giornale ho trovato:<br>" + hits.map(x =>
-        '• <a href="#/contenuto/' + esc(x.c.id) + '">' + esc(x.c.title) + "</a>" +
+        '• <a href="#/contenuto/' + slugOf(x.c) + '">' + esc(x.c.title) + "</a>" +
         (x.c.summary ? "<br><span>" + esc(x.c.summary) + "</span>" : "")).join("<br>") +
         "<br><br>Ricorda: divulgazione scientifica, non consigli medici.");
     } else {
