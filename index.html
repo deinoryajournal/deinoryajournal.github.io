@@ -515,7 +515,7 @@ function socialLinks(){
     ["social_substack","Substack"]];
   for (const [k,label] of defs){
     const u = safeUrl(s[k]);
-    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + (k === "social_substack" ? SUB_ICON : "") + label + "</a>");
+    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '" style="font-size:22px;text-decoration:none">' + {"Instagram":"📷","Facebook":"f","X":"𝕏","YouTube":"▶","TikTok":"♪","Substack":SUB_ICON}[label] + "</a>");
   }
   return out;
 }
