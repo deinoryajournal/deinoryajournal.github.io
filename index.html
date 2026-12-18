@@ -932,7 +932,8 @@ function collaboratorsPanel(){
       '<option value="amministratore"' + (pr.role === "amministratore" ? " selected" : "") + '>Amministratore</option></select>') +
     "</div>" +
     field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
-    '<div class="collab-msg"></div><p><button class="btn small" type="submit">Salva modifiche</button></p></form>'
+    '<div class="collab-msg"></div><p><button class="btn small" type="submit">Salva modifiche</button> ' +
+    '<button class="btn ghost small" type="button" data-reset-pass="' + esc(pr.email || "") + '">Invia link nuova password</button></p></form>'
   ).join("");
   return h + "</div>";
 }
@@ -1024,7 +1025,7 @@ async function viewDashboard(){
     return '<div class="wrap"><p class="muted">Reindirizzamento al login…</p></div>';
   }
   const items = await dashData();
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#" data-scroll="dash-top">🏠 Bacheca</a><a href="#" data-scroll="dash-contents">📝 Contenuti</a><a href="#" data-scroll="dash-contents">🎙 Podcast</a><a href="#" data-scroll="dash-stats">📊 Statistiche</a><a href="#" data-scroll="dash-collab">👥 Collaboratori</a><a href="#" data-scroll="dash-settings">🎨 Tema</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#" data-scroll="dash-top">🏠 Bacheca</a><a href="#" data-scroll="dash-contents">📝 Contenuti</a><a href="#" data-scroll="dash-contents">🎙 Podcast</a><a href="#" data-scroll="dash-stats">📊 Statistiche</a><a href="#" data-scroll="dash-collab">👥 Collaboratori</a><a href="#" data-scroll="dash-settings">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1428,6 +1429,14 @@ document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
 });
 document.addEventListener("click", async e => {
+  const rp = e.target.closest && e.target.closest("[data-reset-pass]");
+  if (rp){
+    const email = rp.dataset.resetPass;
+    if (!email){ alert("Email non disponibile per questo profilo."); return; }
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    alert(error ? ("Non riuscito: " + error.message) : ("Link per nuova password inviato a " + email));
+    return;
+  }
   const sc = e.target.closest && e.target.closest("[data-scroll]");
   if (sc){ e.preventDefault();
     const t = document.getElementById(sc.dataset.scroll) || document.querySelector("[data-dash-settings]");
