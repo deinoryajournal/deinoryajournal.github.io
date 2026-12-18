@@ -918,7 +918,7 @@ function editorForm(c){
     '<option value="' + v + '"' + (v === value ? " selected" : "") + ">" + l + "</option>").join("") + "</select>";
   const pubLocal = c.published_at ? String(c.published_at).slice(0,16) : "";
   return '<form id="content-form" class="panel"><h2 style="margin-top:0">' +
-    (c.id ? "Modifica contenuto" : "Nuovo contenuto") + "</h2>" +
+    (c.id ? "Modifica " : "Nuovo ") + (TYPE_LABEL[c.type] || "contenuto") + "</h2>" +
     '<input type="hidden" name="id" value="' + esc(c.id || "") + '">' +
     '<h3>1 · Pubblicazione</h3><div class="grid2">' +
     field("Tipo", sel("type",[["articolo","Articolo"],["report","Report scientifico"],["podcast","Podcast"]],c.type)) +
@@ -929,8 +929,9 @@ function editorForm(c){
     field("Titolo *", input("title", c.title)) +
     field("Sottotitolo", input("subtitle", c.subtitle)) +
     field("Sintesi iniziale", '<textarea name="summary">' + esc(c.summary || "") + "</textarea>") +
+    (c.type === "podcast" ? '<input type="hidden" name="key_points" value="">' :
     field("Punti chiave (uno per riga)",
-      '<textarea name="key_points">' + esc(asArray(c.key_points).join("\n")) + "</textarea>") +
+      '<textarea name="key_points">' + esc(asArray(c.key_points).join("\n")) + "</textarea>")) +
     "<h3>3 · Classificazione</h3><div class=\"grid2\">" +
     field("Livello di evidenza", sel("evidence_level",
       [["","—"],["in_vitro","In vitro"],["animale","Animale"],["uomo","Uomo"],["revisione","Revisione"]], c.evidence_level || "")) +
@@ -945,8 +946,9 @@ function editorForm(c){
     field("Tag (separati da virgola, es. microbiota, dengue, polifenoli)", input("tags", asArray(c.tags).join(", "))) +
     "</div>" +
     "<h3>4 · Fonti e testo</h3>" +
+    (c.type === "podcast" ? '<input type="hidden" name="sources" value="' + esc(c.sources || "") + '">' :
     field("Fonti (una per riga, con DOI/PMID)",
-      '<textarea name="sources">' + esc(c.sources || "") + "</textarea>") +
+      '<textarea name="sources">' + esc(c.sources || "") + "</textarea>")) +
     '<div class="field"><label>Testo</label>' +
     '<div class="toolbar">' +
     '<button type="button" data-md="**" data-md2="**"><strong>Grassetto</strong></button>' +
@@ -964,12 +966,15 @@ function editorForm(c){
     field("…oppure carica un'immagine (max 50 MB)", '<input type="file" id="up-image" accept="image/*">') +
     field("URL file allegato (PDF/documento)", input("file_url", c.file_url, "url")) +
     field("…oppure carica un file indipendente (max 50 MB)", '<input type="file" id="up-file">') +
-    field("URL media podcast (file audio/video o link Substack)", input("media_url", c.media_url, "url")) +
-    field("…oppure carica audio/video (max 50 MB)", '<input type="file" id="up-media" accept="audio/*,video/*">') +
+    (c.type === "podcast" ?
+    field("🎙 URL media podcast (file audio/video o link Substack)", input("media_url", c.media_url, "url")) +
+    field("🎙 …oppure carica audio/video (max 50 MB)", '<input type="file" id="up-media" accept="audio/*,video/*">')
+    : '<input type="hidden" name="media_url" value="' + esc(c.media_url || "") + '">') +
     "</div>" +
     '<div class="grid2">' +
-    field("Tipo media", sel("media_type",
-      [["","—"],["audio","Audio (player)"],["video","Video (player)"],["substack","Link Substack"],["link","Link esterno"]], c.media_type || "")) +
+    (c.type === "podcast" ? field("Tipo media", sel("media_type",
+      [["","—"],["audio","Audio (player)"],["video","Video (player)"],["substack","Link Substack"],["link","Link esterno"]], c.media_type || ""))
+      : '<input type="hidden" name="media_type" value="' + esc(c.media_type || "") + '">') +
     "" +
     "</div>" +
     (isAdmin() ? '<div class="field"><label><input type="checkbox" name="editor_choice"' +
@@ -1125,10 +1130,9 @@ async function viewDashboard(page){
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
     (DEMO ? " — modalità demo, modifiche solo in questo browser" : "") + "</p>" +
-    '<p><label class="sans"><strong>Crea:</strong> <select id="new-type" style="padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit">' +
-    '<option value="articolo">Articolo</option><option value="report">Report scientifico</option>' +
-    '<option value="podcast">Podcast</option></select></label> ' +
-    '<button class="btn" id="new-content">+ Nuovo</button> ' +
+    '<p><button class="btn" data-new-type="articolo">📝 Nuovo articolo</button> ' +
+    '<button class="btn" data-new-type="report">🔬 Nuovo report</button> ' +
+    '<button class="btn" data-new-type="podcast">🎙 Nuovo podcast</button> ' +
     '<button class="btn ghost" id="logout">Esci</button> ' +
     '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
     (page === "bacheca" || page === "statistiche" ? statsPanel(allItems) : "") +
@@ -1239,9 +1243,8 @@ function bindDashboard(){
     a.download = "deinorya-journal-backup.json"; a.click();
     URL.revokeObjectURL(a.href);
   });
-  const newBtn = $("#new-content");
-  if (newBtn) newBtn.addEventListener("click", () => {
-    const t = ($("#new-type") || {}).value || "articolo";
+  document.querySelectorAll("[data-new-type]").forEach(newBtn => newBtn.addEventListener("click", () => {
+    const t = newBtn.dataset.newType || "articolo";
     state.editing = {type: t};
     if (t === "report") state.editing.body =
       "## Abstract\nSintesi del report in poche righe.\n\n## Introduzione\nContesto e domanda scientifica.\n\n" +
@@ -1250,7 +1253,7 @@ function bindDashboard(){
     if (t === "podcast") state.editing.body = "Descrizione dell'episodio: argomenti trattati e ospiti.";
     render();
     const slot = $("#editor-slot"); if (slot) slot.scrollIntoView({behavior:"smooth"});
-  });
+  }));
   document.querySelectorAll(".collab-form").forEach(f => f.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(f), msg = f.querySelector(".collab-msg");
