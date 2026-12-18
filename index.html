@@ -893,7 +893,10 @@ async function viewDashboard(){
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
     (DEMO ? " — modalità demo, modifiche solo in questo browser" : "") + "</p>" +
-    '<p><button class="btn" id="new-content">+ Nuovo contenuto</button> ' +
+    '<p><label class="sans"><strong>Crea:</strong> <select id="new-type" style="padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit">' +
+    '<option value="articolo">Articolo</option><option value="report">Report scientifico</option>' +
+    '<option value="podcast">Podcast</option></select></label> ' +
+    '<button class="btn" id="new-content">+ Nuovo</button> ' +
     '<button class="btn ghost" id="logout">Esci</button></p>' +
     statsPanel(items) +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
@@ -951,7 +954,17 @@ function bindDashboard(){
     location.hash = "#/"; render();
   });
   const newBtn = $("#new-content");
-  if (newBtn) newBtn.addEventListener("click", () => { state.editing = {}; render(); });
+  if (newBtn) newBtn.addEventListener("click", () => {
+    const t = ($("#new-type") || {}).value || "articolo";
+    state.editing = {type: t};
+    if (t === "report") state.editing.body =
+      "## Abstract\nSintesi del report in poche righe.\n\n## Introduzione\nContesto e domanda scientifica.\n\n" +
+      "## Metodi\nCome è stato condotto lo studio o l'analisi.\n\n## Risultati\nI dati principali, con numeri e unità.\n\n" +
+      "## Discussione\nCosa significano i risultati e i loro limiti.\n\n## Conclusioni\nIl messaggio finale, senza promesse non dimostrate.";
+    if (t === "podcast") state.editing.body = "Descrizione dell'episodio: argomenti trattati e ospiti.";
+    render();
+    const slot = $("#editor-slot"); if (slot) slot.scrollIntoView({behavior:"smooth"});
+  });
   document.querySelectorAll(".collab-form").forEach(f => f.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(f), msg = f.querySelector(".collab-msg");
