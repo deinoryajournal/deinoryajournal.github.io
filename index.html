@@ -389,6 +389,13 @@ function renderMarkdown(text){
   if (inList) html += "</ul>";
   return html;
 }
+function supportBox(){
+  const paypal = state.settings.paypal_url;
+  return '<div class="subscribe-box no-print"><h2 style="margin-top:0">Sostieni Deinorya Journal</h2>' +
+    '<p class="muted">Giornalismo scientifico indipendente, con fonti e livello di evidenza. Il tuo sostegno tiene il giornale libero e gratuito per tutti.</p>' +
+    (paypal ? '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">Dona con PayPal</a> ' : '') +
+    '<a class="btn ghost" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">' + SUB_ICON + 'Abbonati su Substack</a></div>';
+}
 function sourcesHtml(sources){
   const lines = String(sources || "").split("\n").map(s=>s.trim()).filter(Boolean);
   if (!lines.length) return "";
@@ -559,7 +566,7 @@ function viewHome(){
   let h = '<div class="wrap"><section class="hero">' +
     "<h1>Scienza e sanità,<br>con le prove in chiaro</h1>" +
     '<p class="lede">Articoli, report scientifici e podcast. Ogni contenuto dichiara il livello di evidenza e cita le fonti: in vitro non significa in terapia.</p>' +
-    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>';
+    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>' + supportBox();
   if (featured){
     h += '<div class="section-title"><h2>Scelta dell\'editore</h2></div>' +
       '<article class="featured">' + metaHtml(featured) +
@@ -629,6 +636,7 @@ function viewDetail(id){
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
   h += sourcesHtml(c.sources);
+  h += supportBox();
   const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(c.title + " — Deinorya Journal");
   h += '<div class="panel no-print"><h3 style="margin-top:0">Condividi</h3>' +
     '<p><button class="btn" data-native-share>Condividi sui tuoi social</button></p><p>' +
@@ -812,6 +820,7 @@ function editorForm(c){
     '<label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label>' +
     '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button></div>' +
     '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
+    '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
     '<div id="preview" class="panel" style="display:none"></div></div>' +
     '<div class="grid2">' +
     field("URL immagine di copertina", input("image_url", c.image_url, "url")) +
@@ -1304,6 +1313,23 @@ function shareCard(c, format){
   a.href = cv.toDataURL("image/png");
   a.download = "deinorya-" + format + ".png"; a.click();
 }
+document.addEventListener("input", e => {
+  const form = e.target.closest && e.target.closest("#content-form");
+  if (!form) return;
+  const fd = new FormData(form); const data = {};
+  fd.forEach((v,k) => { if (typeof v === "string") data[k] = v; });
+  try { localStorage.setItem("deinorya-autosave", JSON.stringify({at:Date.now(), data})); } catch(_){}
+  const body = (data.body || "").trim();
+  const words = body ? body.split(/\s+/).length : 0;
+  const stats = document.querySelector("#editor-stats");
+  if (stats) stats.textContent = words + " parole · circa " + Math.max(1, Math.round(words/200)) +
+    " min di lettura · bozza salvata automaticamente alle " + new Date().toLocaleTimeString("it-IT");
+  const checks = [["Titolo", !!data.title], ["Sintesi", !!data.summary], ["Punti chiave", !!data.key_points],
+    ["Fonti DOI/PMID", !!data.sources], ["Categoria", !!data.category], ["Testo", words > 50]];
+  const cl = document.querySelector("#editor-checklist");
+  if (cl) cl.innerHTML = "<h3 style=\"margin-top:0\">Checklist prima di pubblicare</h3>" +
+    checks.map(([t,ok]) => "<div>" + (ok ? "✅" : "⬜") + " " + t + "</div>").join("");
+});
 document.addEventListener("play", e => {
   const el = e.target;
   if (!el || (el.tagName !== "AUDIO" && el.tagName !== "VIDEO")) return;
