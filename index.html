@@ -255,6 +255,9 @@ body.admin h1{font-family:Helvetica,Arial,sans-serif;font-size:26px;font-weight:
 body.admin .btn{background:#2271b1;border-radius:3px;font-family:Helvetica,Arial,sans-serif}
 body.admin .btn.ghost{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
 @media(max-width:700px){body.admin .wrap{padding-left:16px}body.admin .wp-sidebar{position:static;width:auto;display:flex;flex-wrap:wrap}}
+
+#content-form .toolbar button{min-width:36px;padding:7px 10px;border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;cursor:pointer;font-size:14px}
+#content-form .toolbar button:hover{background:#2271b1;color:#fff}
 </style>
 </head>
 <body>
@@ -472,6 +475,11 @@ function renderMarkdown(text){
     }
     else if (line.startsWith("### ")) html += "<h3>" + inline(line.slice(4)) + "</h3>";
     else if (line.startsWith("> ")) html += '<blockquote style="border-left:4px solid #6e1423;padding-left:16px;font-style:italic">' + inline(line.slice(2)) + "</blockquote>";
+    else if (line.startsWith("|") && line.endsWith("|")){
+      const cells = line.slice(1,-1).split("|").map(x=>x.trim());
+      if (!cells.every(x=>/^-+$/.test(x)))
+        html += '<div style="display:flex;border:1px solid #c3c4c7">' + cells.map(x=>'<span style="flex:1;padding:8px;border-right:1px solid #c3c4c7">' + inline(x) + "</span>").join("") + "</div>";
+    }
     else if (line === "---") html += '<hr style="border:0;border-top:3px double #141414;margin:26px 0">';
     else if (line.startsWith("## ")) html += "<h2>" + inline(line.slice(3)) + "</h2>";
     else if (line.startsWith("# ")) html += "<h2>" + inline(line.slice(2)) + "</h2>";
@@ -979,14 +987,15 @@ function editorForm(c){
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>")) +
     '<div class="field"><label>Testo</label>' +
     '<div class="toolbar">' +
-    '<button type="button" data-md="**" data-md2="**"><strong>Grassetto</strong></button>' +
-    '<button type="button" data-md="*" data-md2="*"><em>Corsivo</em></button>' +
+    '<button type="button" data-md="**" data-md2="**" title="Grassetto"><strong>B</strong></button>' +
+    '<button type="button" data-md="*" data-md2="*" title="Corsivo"><em>I</em></button>' +
     '<button type="button" data-md="## " data-md2="">Titolo sezione</button>' +
     '<button type="button" data-md="- " data-md2="">Elenco</button>' +
     '<button type="button" data-md="### " data-md2="">Sottotitolo</button>' +
     '<button type="button" data-md="> " data-md2="">Citazione</button>' +
     '<button type="button" data-md="[" data-md2="](https://)">Link</button>' +
     '<button type="button" data-md="\n---\n" data-md2="">Linea</button>' +
+    '<button type="button" data-md="\n| Voce | Valore |\n|---|---|\n|  |  |\n" data-md2="">▦ Tabella</button>' +
     '<button type="button" id="preview-btn">Anteprima</button>' +
     '<label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label>' +
     '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button></div>' +
