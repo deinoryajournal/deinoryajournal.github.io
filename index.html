@@ -783,7 +783,7 @@ function viewDetail(id){
   h += mediaHtml(c);
   h += '<div class="article-body">' + renderMarkdown(c.body) + "</div>";
   h += '<div class="panel no-print"><h3 style="margin-top:0">⬇ Download</h3>' +
-    (file ? '<p><a class="btn" href="' + esc(file) + '" download target="_blank" rel="noopener">Scarica l\'articolo grafico (PDF/documento)</a></p>' : "") +
+    (file ? '<iframe src="' + esc(file) + '" width="100%" height="520" style="border:1px solid #ddd;border-radius:12px"></iframe><p><a class="btn" href="' + esc(file) + '" download target="_blank" rel="noopener">Scarica file</a></p>' : "") +
     '<p><button class="btn ghost" onclick="window.print()">Scarica questa pagina in PDF</button></p></div>';
   if (c.type === "report")
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
