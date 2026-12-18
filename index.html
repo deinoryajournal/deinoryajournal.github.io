@@ -614,7 +614,9 @@ function viewDetail(id){
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTxt + "%20" + shareUrl + '">WhatsApp</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '">Facebook</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '">X</a> ' +
-    '<button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia link</button></p></div>';
+    '<button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia link</button></p>' +
+    '<p><button class="btn small" data-share-card="post">Grafica post</button> ' +
+    '<button class="btn small" data-share-card="storia">Grafica storia</button></p></div>';
   h += '<div>' + asArray(c.tags).map(t =>
     '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>";
   if (socials.length || paypalHtml())
@@ -1242,6 +1244,49 @@ async function render(){
   document.title = titles[route] || "Deinorya Journal";
 }
 window.addEventListener("hashchange", render);
+/* ---------- grafica condivisione preset ---------- */
+function shareCard(c, format){
+  const W = 1080, H = format === "storia" ? 1920 : 1080;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#0a4243"); g.addColorStop(.55,"#0f5b5c"); g.addColorStop(1,"#12304a");
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const pts = Array.from({length:26}, () => [40+rnd()*(W-80), 40+rnd()*(H-80)]);
+  x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 2;
+  pts.forEach((p,i) => pts.slice(i+1).forEach(q => {
+    if (Math.abs(p[0]-q[0])<240 && Math.abs(p[1]-q[1])<240){ x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); } }));
+  pts.forEach(p => { x.beginPath(); x.arc(p[0],p[1],4+rnd()*7,0,7); x.fillStyle="rgba(255,255,255,.65)"; x.fill(); });
+  const mx = 97, top = H*0.16, bot = H*0.84;
+  x.fillStyle = "rgba(255,255,255,.97)";
+  x.beginPath(); x.roundRect(mx,top,W-2*mx,bot-top,36); x.fill();
+  x.textAlign = "center";
+  const wrap = (text, font, maxw) => { x.font = font; const words = text.split(" "); const lines=[]; let cur="";
+    for (const w of words){ if (x.measureText(cur+" "+w).width <= maxw) cur=(cur+" "+w).trim();
+      else { lines.push(cur); cur=w; } } if (cur) lines.push(cur); return lines; };
+  let y = top + H*0.055;
+  const center = (text,font,fill,dy) => { x.font=font; x.fillStyle=fill; x.fillText(text,W/2,y); y += dy; };
+  center("Deinorya Journal","700 67px Georgia,serif","#111",H*0.045);
+  x.fillStyle="#111"; x.fillRect(mx+50,y,W-2*mx-100,3); y += H*0.04;
+  center(((c.category||"Scienza e sanità")+"").toUpperCase(),"28px Arial","#0f5b5c",H*0.045);
+  wrap(c.title,"700 78px Georgia,serif",W-2*mx-90).forEach(l => center(l,"700 78px Georgia,serif","#12304a",92));
+  y += 14;
+  if (c.summary) wrap(c.summary,"39px Georgia,serif",W-2*mx-110).slice(0,4)
+    .forEach(l => center(l,"39px Georgia,serif","#464646",52));
+  y = bot - H*0.075;
+  center("di " + (c.author || "Deinorya Journal"),"35px Georgia,serif","#555",H*0.038);
+  center("DEINORYAJOURNAL.GITHUB.IO","700 28px Arial","#0f5b5c",40);
+  const a = document.createElement("a");
+  a.href = cv.toDataURL("image/png");
+  a.download = "deinorya-" + format + ".png"; a.click();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-share-card]"); if (!b) return;
+  const id = (location.hash.match(/contenuto\/([^/?#]+)/) || [])[1];
+  const c = state.contents.find(v => String(v.id) === String(id));
+  if (c) shareCard(c, b.dataset.shareCard);
+});
 /* ---------- Dino, assistente del giornale ---------- */
 (function(){
   const btn = document.getElementById("dino-btn"), panel = document.getElementById("dino-panel"),
