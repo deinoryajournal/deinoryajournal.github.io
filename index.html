@@ -991,7 +991,13 @@ function statsPanel(items){
     '<div class="stat"><b>' + pub.length + '</b>Contenuti pubblicati</div>' +
     '<div class="stat"><b>' + byType("articolo") + '</b>Articoli</div>' +
     '<div class="stat"><b>' + byType("report") + '</b>Report</div>' +
-    '<div class="stat"><b>' + byType("podcast") + '</b>Podcast</div></div>' +
+    '<div class="stat"><b>' + byType("podcast") + '</b>Podcast</div>' +
+    '<div class="stat"><b>' + items.filter(c=>c.status!=="pubblicato").length + '</b>Bozze</div>' +
+    '<div class="stat"><b>' + items.filter(c=>c.status==="pubblicato" && c.published_at && new Date(c.published_at)>new Date()).length + '</b>Programmati</div>' +
+    '<div class="stat"><b>' + (state.profiles||[]).length + '</b>Redazione</div></div>' +
+    '<h3>Bozza veloce</h3><p class="muted">Appunta un\'idea: resta salvata in questo browser finché non la trasformi in articolo.</p>' +
+    '<textarea id="quick-draft" placeholder="Titolo o idea per il prossimo contenuto…" style="width:100%;min-height:70px">' + esc(localStorage.getItem("deinorya-quick-draft")||"") + '</textarea>' +
+    '<p><button class="btn ghost small" id="quick-save" type="button">Salva idea</button> <span class="muted" id="quick-msg"></span></p>' +
     '<h3>Più letti</h3>' +
     (top.length ? top.map(c =>
       '<div class="bar-row"><span>' + esc(c.title) + '</span><strong>' + (c.views||0) + ' letture</strong>' +
@@ -1393,6 +1399,12 @@ function shareCard(c, format){
   a.download = "deinorya-" + format + ".png"; a.click();
 }
 document.addEventListener("click", async e => {
+  if (e.target.id === "quick-save"){
+    const t = document.querySelector("#quick-draft");
+    if (t){ localStorage.setItem("deinorya-quick-draft", t.value);
+      const m = document.querySelector("#quick-msg"); if (m) m.textContent = "Idea salvata."; }
+    return;
+  }
   if (e.target.id === "publish-substack"){
     const f = e.target.closest("form"); if (!f) return;
     const get = n => (f.elements[n] ? f.elements[n].value : "");
