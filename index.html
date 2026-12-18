@@ -1485,7 +1485,7 @@ function renderChrome(){
     ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
   const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
   $("#subscribe-top").href = sub; $("#subscribe-top").innerHTML = SUB_ICON + "Iscriviti";
-  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title); nl.innerHTML = state.user ? "🔑 Dashboard" : "🔑";
+  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title); nl.innerHTML = "🔑";
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
 function viewSetPassword(){
