@@ -769,7 +769,7 @@ function viewDetail(id){
     (x.category === c.category || asArray(x.tags).some(t => asArray(c.tags).includes(t)))).slice(0,3);
   const socials = socialLinks();
   let h = '<article class="reading">' + metaHtml(c) +
-    '<p class="no-print" style="text-align:right;margin:0"><button class="btn ghost small" onclick="window.print()">⬇ Download PDF · Scarica il tuo file</button></p>' +
+    '<p class="no-print" style="text-align:right;margin:0"><button class="btn ghost small" onclick="window.print()">⬇ Scarica file</button></p>' +
     "<h1>" + esc(c.title) + "</h1>" +
     (c.subtitle ? '<p class="lede">' + esc(c.subtitle) + "</p>" : "") +
     '<div class="meta"><span>di <strong>' + authorLink(c) + "</strong></span>" +
@@ -1799,5 +1799,5 @@ document.addEventListener("click", async e => {
 });
 render();
 </script>
-</body>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:"it",includedLanguages:"en,es,fr,de,pt,zh-CN,ar,hi,ja,ru"},"google_translate_element")}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script></body>
 </html>
