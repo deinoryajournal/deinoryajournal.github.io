@@ -1286,6 +1286,25 @@ function shareCard(c, format){
   a.href = cv.toDataURL("image/png");
   a.download = "deinorya-" + format + ".png"; a.click();
 }
+document.addEventListener("play", e => {
+  const el = e.target;
+  if (!el || (el.tagName !== "AUDIO" && el.tagName !== "VIDEO")) return;
+  const id = (location.hash.match(/contenuto\/([^/?#]+)/) || [])[1];
+  const c = state.contents.find(v => String(v.id) === String(id));
+  if ("mediaSession" in navigator && window.MediaMetadata){
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: c ? c.title : "Podcast Deinorya Journal",
+      artist: c && c.author ? c.author : "Deinorya Journal",
+      album: "Deinorya Journal — Podcast",
+      artwork: [{src:"icona-512.png", sizes:"512x512", type:"image/png"}]});
+    try {
+      navigator.mediaSession.setActionHandler("play", () => el.play());
+      navigator.mediaSession.setActionHandler("pause", () => el.pause());
+      navigator.mediaSession.setActionHandler("seekbackward", () => { el.currentTime = Math.max(0, el.currentTime - 15); });
+      navigator.mediaSession.setActionHandler("seekforward", () => { el.currentTime = el.currentTime + 30; });
+    } catch(_){}
+  }
+}, true);
 document.addEventListener("click", async e => {
   const ns = e.target.closest("[data-native-share]");
   if (ns){
