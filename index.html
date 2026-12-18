@@ -147,7 +147,8 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
     <div class="topbar">
       <a class="brand" href="#/" id="brand">Deinorya Journal<small>Scienza e sanità</small></a>
       <div class="sans" style="display:flex;gap:10px;align-items:center">
-        <a href="#/ricerca" aria-label="Cerca">🔍 Cerca</a>
+        <a href="#/ricerca" aria-label="Cerca" title="Cerca" style="font-size:20px;text-decoration:none">🔍</a>
+        <a href="#/login" id="nav-login" aria-label="Login editoriale" title="Login editoriale" style="font-size:20px;text-decoration:none">🔑</a>
         <a class="btn" id="subscribe-top" href="https://deinorya.substack.com" target="_blank" rel="noopener">Iscriviti</a>
       </div>
     </div>
@@ -156,9 +157,6 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
       <a href="#/articoli" data-route="articoli">Articoli</a>
       <a href="#/report" data-route="report">Report scientifici</a>
       <a href="#/podcast" data-route="podcast">Podcast</a>
-      <a href="#/archivio" data-route="archivio">Archivio</a>
-      <a href="#/chi-siamo" data-route="chi-siamo">Chi siamo</a>
-      <a href="#/login" data-route="login" id="nav-login">Login editoriale</a>
     </nav>
   </div>
 </header>
@@ -172,6 +170,7 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
       <div id="footer-paypal"></div>
     </div>
     <div>
+      <a href="#/archivio">Archivio</a><br>
       <a href="#/chi-siamo">Chi siamo</a><br>
       <a href="#/politica-editoriale">Politica editoriale</a><br>
       <a href="#/correzioni">Correzioni</a><br>
@@ -1032,7 +1031,7 @@ function renderChrome(){
     ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
   const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
   $("#subscribe-top").href = sub;
-  $("#nav-login").textContent = state.user ? "Dashboard" : "Login editoriale";
+  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title);
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
 function viewSetPassword(){
