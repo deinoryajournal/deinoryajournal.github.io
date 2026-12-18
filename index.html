@@ -220,7 +220,14 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 .sc-time{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#666;white-space:nowrap}
 
 #splash{position:fixed;inset:0;background:#f4efe4;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
-#splash.done{opacity:0;pointer-events:none}
+#splash{perspective:1200px}
+#splash.done{pointer-events:none;background:transparent}
+#splash .page{position:absolute;inset:0;background:#f4efe4;transition:transform .9s cubic-bezier(.7,0,.2,1);backface-visibility:hidden}
+#splash .page.left{transform-origin:left center;box-shadow:inset -30px 0 40px rgba(0,0,0,.08)}
+#splash .page.right{transform-origin:right center;box-shadow:inset 30px 0 40px rgba(0,0,0,.08)}
+#splash.done .page.left{transform:rotateY(-92deg)}
+#splash.done .page.right{transform:rotateY(92deg)}
+#splash.done .mol,#splash.done h1,#splash.done .sub,#splash.done .bar{opacity:0;transition:opacity .25s}
 #splash .mol{width:150px;height:150px;animation:spin 7s linear infinite}
 #splash h1{font-family:"Cinzel",Georgia,serif;font-weight:500;letter-spacing:.04em;margin:14px 0 2px;font-size:34px;color:#111;text-transform:uppercase}
 #splash .sub{font-family:"Cinzel",Georgia,serif;letter-spacing:.55em;text-indent:.55em;color:#333;text-transform:uppercase;font-size:13px}
@@ -233,12 +240,12 @@ body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true">
+<div id="splash" aria-hidden="true"><div class="page left"></div><div class="page right"></div>
 <svg class="mol" viewBox="0 0 200 200"><g stroke="#6e1423" stroke-width="2"><line x1="100" y1="100" x2="100" y2="30"/><line x1="100" y1="100" x2="165" y2="140"/><line x1="100" y1="100" x2="35" y2="140"/><line x1="100" y1="30" x2="165" y2="140"/><line x1="165" y1="140" x2="35" y2="140"/><line x1="35" y1="140" x2="100" y2="30"/></g><circle cx="100" cy="100" r="17" fill="#0f5b5c"/><circle cx="100" cy="30" r="12" fill="#6e1423"/><circle cx="165" cy="140" r="12" fill="#111"/><circle cx="35" cy="140" r="12" fill="#c9a227"/></svg>
 <h1>Deinorya</h1><div class="sub">Journal</div>
 <div class="bar"><i></i></div>
 </div>
-<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},500)}},1400);</script>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},950)}},1400);</script>
 <div id="wp-adminbar" style="display:none"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
