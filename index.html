@@ -406,7 +406,7 @@ const SEED = [{
 
 const DEFAULT_SETTINGS = {
   social_instagram:"", social_facebook:"", social_x:"", social_youtube:"",
-  social_tiktok:"", social_substack:SUBSTACK_URL, paypal_url:"https://ko-fi.com/deinoryajournal",
+  social_tiktok:"", social_bluesky:"", social_telegram:"", social_whatsapp:"", social_linkedin:"", social_threads:"", social_spotify:"", social_substack:SUBSTACK_URL, paypal_url:"https://ko-fi.com/deinoryajournal",
   trust_chi_siamo:"", trust_politica_editoriale:"", trust_correzioni:"",
   trust_disclaimer_medico:"", trust_crediti_immagini:"",
   theme_primary:"#0f5b5c", theme_bg:"#fbf7ef", theme_font:"serif",
@@ -521,11 +521,11 @@ const SUB_ICON = '<span class="sub-ic" aria-hidden="true"><svg viewBox="0 0 24 2
 function socialLinks(){
   const s = state.settings, out = [];
   const defs = [["social_instagram","Instagram"],["social_facebook","Facebook"],
-    ["social_x","X"],["social_youtube","YouTube"],["social_tiktok","TikTok"],
+    ["social_x","X"],["social_youtube","YouTube"],["social_tiktok","TikTok"],["social_bluesky","Bluesky"],["social_telegram","Telegram"],["social_whatsapp","WhatsApp"],["social_linkedin","LinkedIn"],["social_threads","Threads"],["social_spotify","Spotify"],
     ["social_substack","Substack"]];
   for (const [k,label] of defs){
     const u = safeUrl(s[k]);
-    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '" style="font-size:22px;text-decoration:none">' + {"Instagram":"📷","Facebook":"f","X":"𝕏","YouTube":"▶","TikTok":"♪","Substack":SUB_ICON}[label] + "</a>");
+    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '" style="font-size:22px;text-decoration:none">' + {"Instagram":"📷","Facebook":"f","X":"𝕏","YouTube":"▶","TikTok":"♪","Bluesky":"🦋","Telegram":"✈","WhatsApp":"💬","LinkedIn":"in","Threads":"@","Spotify":"🎧","Substack":SUB_ICON}[label] + "</a>");
   }
   return out;
 }
@@ -1098,6 +1098,12 @@ function settingsForm(){
     field("X (URL)", input("social_x", s.social_x, "url")) +
     field("YouTube (URL)", input("social_youtube", s.social_youtube, "url")) +
     field("TikTok (URL)", input("social_tiktok", s.social_tiktok, "url")) +
+    field("Bluesky (URL)", input("social_bluesky", s.social_bluesky, "url")) +
+    field("Telegram (URL)", input("social_telegram", s.social_telegram, "url")) +
+    field("WhatsApp (URL)", input("social_whatsapp", s.social_whatsapp, "url")) +
+    field("LinkedIn (URL)", input("social_linkedin", s.social_linkedin, "url")) +
+    field("Threads (URL)", input("social_threads", s.social_threads, "url")) +
+    field("Spotify (URL)", input("social_spotify", s.social_spotify, "url")) +
     field("Substack (URL)", input("social_substack", s.social_substack, "url")) +
     "</div>" +
     field("Link donazioni Ko-fi/PayPal (URL)", input("paypal_url", s.paypal_url, "url")) +
