@@ -997,6 +997,7 @@ async function viewDashboard(){
     '<button class="btn ghost" id="logout">Esci</button> ' +
     '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
     statsPanel(items) + calendarPanel(items) +
+    '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
   if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
@@ -1051,6 +1052,17 @@ function bindDashboard(){
     state.user = null; state.profile = null; state.dashContents = null; state.editing = null;
     location.hash = "#/"; render();
   });
+  const revBox = $("#revisions-list");
+  if (revBox){
+    if (DEMO || !sb) revBox.innerHTML = '<p class="muted">Disponibile con accesso editoriale.</p>';
+    else sb.from("revisions").select("*").order("created_at",{ascending:false}).limit(20)
+      .then(({data,error}) => {
+        if (error || !data || !data.length){ revBox.innerHTML = '<p class="muted">Nessuna revisione registrata per ora.</p>'; return; }
+        revBox.innerHTML = data.map(r => '<div class="bar-row"><span><strong>' + esc(r.title || "") +
+          '</strong> · ' + esc(r.action || "") + ' · ' + esc(r.editor_email || "") + '</span><span class="muted">' +
+          new Date(r.created_at).toLocaleString("it-IT") + "</span></div>").join("");
+      });
+  }
   const backupBtn = $("#backup-btn");
   if (backupBtn) backupBtn.addEventListener("click", async () => {
     const items = await dashData();
@@ -1196,6 +1208,10 @@ function bindDashboard(){
       const {error} = await sb.from("contents").insert(payload);
       if (error){ $("#form-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
       state.dashContents = null; await loadData();
+    }
+    if (!DEMO && sb){
+      try { await sb.from("revisions").insert({content_id: id || null, title: payload.title,
+        action: id ? "modifica" : "creazione", editor_email: state.user ? state.user.email : ""}); } catch(_){}
     }
     state.editing = null; render();
   });
