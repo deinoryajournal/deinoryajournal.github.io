@@ -489,10 +489,10 @@ function renderMarkdown(text){
   return html;
 }
 function supportBox(){
-  const paypal = state.settings.paypal_url;
+  const paypal = state.settings.paypal_url || "https://ko-fi.com/deinoryajournal";
   return '<div class="subscribe-box no-print"><h2 style="margin-top:0">Sostieni Deinorya Journal</h2>' +
     '<p class="muted">Giornalismo scientifico indipendente, con fonti e livello di evidenza. Il tuo sostegno tiene il giornale libero e gratuito per tutti.</p>' +
-    (paypal ? '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">Offri un caffè su Ko-fi</a> ' : '') +
+    '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">☕ Offri un caffè</a> ' +
     '<a class="btn ghost" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">' + SUB_ICON + 'Abbonati su Substack</a></div>';
 }
 function sourcesHtml(sources){
@@ -771,6 +771,7 @@ function viewDetail(id){
     (x.category === c.category || asArray(x.tags).some(t => asArray(c.tags).includes(t)))).slice(0,3);
   const socials = socialLinks();
   let h = '<article class="reading">' + metaHtml(c) +
+    '<p class="no-print" style="text-align:right;margin:0"><button class="btn ghost small" onclick="window.print()">⬇ Download PDF · Scarica il tuo file</button></p>' +
     "<h1>" + esc(c.title) + "</h1>" +
     (c.subtitle ? '<p class="lede">' + esc(c.subtitle) + "</p>" : "") +
     '<div class="meta"><span>di <strong>' + authorLink(c) + "</strong></span>" +
