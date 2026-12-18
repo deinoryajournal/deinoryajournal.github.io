@@ -201,6 +201,16 @@ nav.main a{color:#141414} nav.main a.active{color:#8a1f2d;border-bottom:2px soli
 .tag{border:1px solid #141414;border-radius:2px;background:transparent;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
 footer.site{border-top:3px double #141414;background:#f7f3ea}
 blockquote{color:#111}
+
+/* Dashboard in stile Deinorya Journal */
+body.admin{background:#f7f3ea;font-family:Georgia,serif}
+body.admin .panel{background:#fffdf8;border:1px solid #d8d0bf;border-top:3px solid #141414;border-radius:2px}
+body.admin .btn{background:#8a1f2d;border-color:#8a1f2d;border-radius:2px;text-transform:uppercase;letter-spacing:.06em}
+body.admin .btn:hover{background:#6d1823}
+body.admin .btn.ghost{background:transparent;color:#141414;border-color:#141414}
+body.admin h1,body.admin h2,body.admin h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;color:#111}
+body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;border-radius:2px;background:#fff}
+.wp-sidebar{background:#141414 !important;border-radius:2px}
 </style>
 </head>
 <body>
@@ -932,7 +942,8 @@ function profileForm(){
     '<div class="grid2">' +
     field("Nome visualizzato", input("display_name", pr.display_name)) +
     field("Foto profilo (URL)", input("avatar_url", pr.avatar_url, "url")) +
-    "</div>" +
+    field("…oppure carica la foto dal telefono", '<input type="file" id="up-avatar" accept="image/*">') +
+    "</div>" + '<div id="form-msg"></div>' +
     field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
     '<div id="profile-msg"></div>' +
     '<p><button class="btn" type="submit">Salva profilo</button></p></form>';
@@ -1412,6 +1423,9 @@ document.addEventListener("submit", async e => {
       ? '<div class="error">Non riuscito: ' + esc(error.message) + "</div>"
       : '<div class="notice">Password salvata. D\'ora in poi entri con email e questa password.</div>';
   }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
 });
 document.addEventListener("click", async e => {
   if (e.target.id === "masthead-toggle"){
