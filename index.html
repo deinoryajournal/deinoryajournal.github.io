@@ -218,9 +218,25 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 .sc-wave i{flex:1;background:#c9c2b2;min-height:4px}
 .sc-wave i.on{background:#f50}
 .sc-time{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#666;white-space:nowrap}
+
+#splash{position:fixed;inset:0;background:#f4efe4;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#splash.done{opacity:0;pointer-events:none}
+#splash .mol{width:150px;height:150px;animation:spin 7s linear infinite}
+#splash h1{font-family:"Cinzel",Georgia,serif;font-weight:500;letter-spacing:.04em;margin:14px 0 2px;font-size:34px;color:#111;text-transform:uppercase}
+#splash .sub{font-family:"Cinzel",Georgia,serif;letter-spacing:.55em;text-indent:.55em;color:#333;text-transform:uppercase;font-size:13px}
+#splash .bar{width:170px;height:2px;background:#ddd3bd;margin-top:24px;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:40%;background:#6e1423;animation:load 1.1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(430%)}}
+@media(prefers-reduced-motion:reduce){#splash .mol,#splash .bar i{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<svg class="mol" viewBox="0 0 200 200"><g stroke="#6e1423" stroke-width="2"><line x1="100" y1="100" x2="100" y2="30"/><line x1="100" y1="100" x2="165" y2="140"/><line x1="100" y1="100" x2="35" y2="140"/><line x1="100" y1="30" x2="165" y2="140"/><line x1="165" y1="140" x2="35" y2="140"/><line x1="35" y1="140" x2="100" y2="30"/></g><circle cx="100" cy="100" r="17" fill="#0f5b5c"/><circle cx="100" cy="30" r="12" fill="#6e1423"/><circle cx="165" cy="140" r="12" fill="#111"/><circle cx="35" cy="140" r="12" fill="#c9a227"/></svg>
+<h1>Deinorya</h1><div class="sub">Journal</div>
+<div class="bar"><i></i></div>
+</div>
 <div id="wp-adminbar" style="display:none"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
@@ -279,7 +295,9 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
   <button class="btn small" type="submit">Invia</button></form>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js">
+setTimeout(()=>{const sp=document.getElementById("splash"); if(sp){sp.classList.add("done"); setTimeout(()=>sp.remove(),700);}},1600);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
