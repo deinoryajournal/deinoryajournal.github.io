@@ -208,6 +208,7 @@ body.admin #wp-adminbar{display:block}
       <a href="#/podcast" data-route="podcast">Podcast</a>
       <a href="#/archivio" data-route="archivio">Archivio</a>
       <a href="#/chi-siamo" data-route="chi-siamo">Chi siamo</a>
+      <a href="#/contattaci" data-route="contattaci">Contattaci</a>
       <a href="#" id="nav-coffee">☕ Offri un caffè</a>
     </nav>
   </div>
@@ -324,6 +325,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const TRUST_DEFAULTS = {
+  "contattaci":{title:"Contattaci", key:"trust_contattaci", body:"Per segnalazioni, proposte di articoli, collaborazioni o correzioni, scrivi alla redazione di Deinorya Journal: mattianigronaturopata@gmail.com.\n\nPer proporre un contenuto, indica titolo, argomento e fonti principali. Rispondiamo appena possibile."},
   "chi-siamo":{title:"Chi siamo", key:"trust_chi_siamo",
     text:"Deinorya Journal è un giornale italiano indipendente di scienza e sanità.\n\nRaccontiamo ricerche e temi di salute con un'attenzione particolare a ciò che le prove mostrano davvero: distinguiamo sempre tra studi in vitro, studi su animali e studi sull'uomo, e citiamo le fonti primarie con DOI o PMID quando disponibili."},
   "politica-editoriale":{title:"Politica editoriale", key:"trust_politica_editoriale",
@@ -519,14 +521,14 @@ function mediaHtml(c){
     return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta l\'episodio</a></p>';
   return "";
 }
-function cardHtml(c){
+function cardHtml(c, compact){
   const img = safeUrl(c.image_url);
   return '<article class="card">' +
     (img ? '<img src="' + esc(img) + '" alt="">' : "") +
     metaHtml(c) +
     '<h3><a href="#/contenuto/' + esc(c.id) + '">' + esc(c.title) + "</a></h3>" +
-    (c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
-    (c.summary ? '<p class="sub">' + esc(c.summary.slice(0,110)) + (c.summary.length>110?"…":"") + "</p>" : "") +
+    (!compact && c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
+    (!compact && c.summary ? '<p class="sub">' + esc(c.summary.slice(0,110)) + (c.summary.length>110?"…":"") + "</p>" : "") +
     (c.type === "podcast" ? mediaHtml(c) : "") +
     '<div>' + asArray(c.tags).map(t =>
       '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>" +
@@ -589,10 +591,10 @@ function viewHome(){
   h += subscribeBox();
   if (mostRead.length)
     h += '<div class="section-title"><h2>I più letti</h2></div><div class="cards">' +
-      mostRead.map(cardHtml).join("") + "</div>";
+      mostRead.map(c=>cardHtml(c,true)).join("") + "</div>";
   if (latest.length)
     h += '<div class="section-title"><h2>Ultimi contenuti</h2></div><div class="cards">' +
-      latest.map(cardHtml).join("") + "</div>";
+      latest.map(c=>cardHtml(c,true)).join("") + "</div>";
   const lastPod = pub.filter(c => c.type === "podcast")
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
   if (lastPod){
