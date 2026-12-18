@@ -406,7 +406,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const TRUST_DEFAULTS = {
-  "contattaci":{title:"Contattaci", key:"trust_contattaci", text:"Per segnalazioni, proposte di articoli, collaborazioni o correzioni, scrivi alla redazione di Deinorya Journal: mattianigronaturopata@gmail.com.\n\nPer proporre un contenuto, indica titolo, argomento e fonti principali. Rispondiamo appena possibile."},
+  "contattaci":{title:"Contattaci", key:"trust_contattaci", text:"Per segnalazioni, proposte di articoli, collaborazioni o correzioni, scrivi alla redazione di Deinorya Journal: deinorya@proton.me.\n\nPer proporre un contenuto, indica titolo, argomento e fonti principali. Rispondiamo appena possibile."},
   "chi-siamo":{title:"Chi siamo", key:"trust_chi_siamo",
     text:"Deinorya Journal è un giornale italiano indipendente di scienza e sanità.\n\nRaccontiamo ricerche e temi di salute con un'attenzione particolare a ciò che le prove mostrano davvero: distinguiamo sempre tra studi in vitro, studi su animali e studi sull'uomo, e citiamo le fonti primarie con DOI o PMID quando disponibili."},
   "politica-editoriale":{title:"Politica editoriale", key:"trust_politica_editoriale",
@@ -492,7 +492,7 @@ function supportBox(){
   const paypal = state.settings.paypal_url;
   return '<div class="subscribe-box no-print"><h2 style="margin-top:0">Sostieni Deinorya Journal</h2>' +
     '<p class="muted">Giornalismo scientifico indipendente, con fonti e livello di evidenza. Il tuo sostegno tiene il giornale libero e gratuito per tutti.</p>' +
-    (paypal ? '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">Dona con PayPal</a> ' : '') +
+    (paypal ? '<a class="btn" href="' + esc(paypal) + '" target="_blank" rel="noopener">Offri un caffè su Ko-fi</a> ' : '') +
     '<a class="btn ghost" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">' + SUB_ICON + 'Abbonati su Substack</a></div>';
 }
 function sourcesHtml(sources){
@@ -523,7 +523,7 @@ function socialLinks(){
 function paypalHtml(){
   const u = safeUrl(state.settings.paypal_url);
   if (!u) return "";
-  return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Sostieni Deinorya Journal con PayPal</a></p>';
+  return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Offri un caffè su Ko-fi</a></p>';
 }
 
 /* ---------- dati ---------- */
@@ -1692,7 +1692,7 @@ document.addEventListener("click", async e => {
   const coffee = e.target.closest && e.target.closest("#nav-coffee");
   if (!coffee) return;
   e.preventDefault();
-  const url = (state.settings && state.settings.paypal_url) || SUBSTACK_URL;
+  const url = (state.settings && state.settings.paypal_url) || "https://ko-fi.com/deinoryajournal";
   window.open(url, "_blank", "noopener");
 });
 document.addEventListener("input", e => {
