@@ -1001,7 +1001,7 @@ function editorForm(c){
     '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button></div>' +
     '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
-    '<div id="preview" class="panel" style="display:none"></div></div>' +
+    '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div></div></div>' +
     "<h3>5 · Immagini, file e podcast</h3><div class=\"grid2\">" +
     field("URL immagine di copertina", input("image_url", c.image_url, "url")) +
     field("…oppure carica un'immagine (max 50 MB)", '<input type="file" id="up-image" accept="image/*">') +
@@ -1341,12 +1341,10 @@ function bindDashboard(){
     ta.value = ta.value.slice(0, start) + b.dataset.md + selected + (b.dataset.md2 || "") + ta.value.slice(end);
     ta.focus();
   }));
+  const updPreview = () => { const pb = $("#preview-body"); if (pb) pb.innerHTML = renderMarkdown($("#body-editor").value); };
+  const be = $("#body-editor"); if (be){ be.addEventListener("input", updPreview); updPreview(); }
   const prevBtn = $("#preview-btn");
-  if (prevBtn) prevBtn.addEventListener("click", () => {
-    const p = $("#preview");
-    p.style.display = p.style.display === "none" ? "block" : "none";
-    p.innerHTML = "<h3>Anteprima</h3>" + renderMarkdown($("#body-editor").value);
-  });
+  if (prevBtn) prevBtn.addEventListener("click", updPreview);
   const up = (id, target, mediaType) => {
     const el = $(id);
     if (el) el.addEventListener("change", () => {
