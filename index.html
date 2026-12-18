@@ -604,6 +604,14 @@ function viewHome(){
   if (recommended.length > 1)
     h += '<div class="section-title"><h2>Da leggere</h2></div><div class="cards">' +
       recommended.map(cardHtml).join("") + "</div>";
+  const disciplines = [...new Set(pub.map(c => c.category).filter(Boolean))];
+  const tags = allTags();
+  if (disciplines.length || tags.length)
+    h += '<div class="section-title"><h2>Esplora per disciplina e argomento</h2></div><div class="panel">' +
+      disciplines.map(d0 => '<a class="tag" href="#/ricerca?categoria=' + encodeURIComponent(d0) + '">' + esc(d0) + "</a>").join(" ") +
+      (tags.length ? '<p style="margin:14px 0 0">' + tags.map(t =>
+        '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</p>" : "") +
+      "</div>";
   if (!pub.length) h += '<div class="empty">Nessun contenuto pubblicato per ora.</div>';
   return h + "</div>";
 }
@@ -827,8 +835,14 @@ function editorForm(c){
     field("Livello di evidenza", sel("evidence_level",
       [["","—"],["in_vitro","In vitro"],["animale","Animale"],["uomo","Uomo"],["revisione","Revisione"]], c.evidence_level || "")) +
     field("Autore", input("author", c.author)) +
-    field("Categoria (libera: puoi crearne di nuove)", input("category", c.category)) +
-    field("Tag (separati da virgola)", input("tags", asArray(c.tags).join(", "))) +
+    field("Categoria / disciplina (libera: creane di nuove, es. Biologia, Biochimica)",
+      '<input name="category" list="discipline-list" value="' + esc(c.category || "") + '">' +
+      '<datalist id="discipline-list">' +
+      ["Medicina naturale","Microbiologia","Sanità pubblica","Biologia","Biochimica","Biologia molecolare",
+       "Genetica","Immunologia","Virologia","Farmacologia","Nutrizione","Neuroscienze","Epidemiologia",
+       "Biotecnologie","Chimica","Fisiologia","Patologia"].concat(allCategories())
+        .filter((v,i,a)=>a.indexOf(v)===i).map(x=>'<option value="'+esc(x)+'">').join("") + "</datalist>") +
+    field("Tag (separati da virgola, es. microbiota, dengue, polifenoli)", input("tags", asArray(c.tags).join(", "))) +
     "</div>" +
     field("Fonti (una per riga, con DOI/PMID)",
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>") +
