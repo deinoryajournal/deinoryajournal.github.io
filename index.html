@@ -258,7 +258,7 @@ body.admin .btn.ghost{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
 
 #content-form .toolbar button{min-width:36px;padding:7px 10px;border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;cursor:pointer;font-size:14px}
 #content-form .toolbar button:hover{background:#2271b1;color:#fff}
-body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);padding:28px;margin:18px 0}body.admin .card{border:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06)}</style>
+body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);padding:28px;margin:18px 0}body.admin .card{border:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06)}.ribbon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3f3f3;padding:10px;border-radius:12px}.ribbon .grp{display:flex;gap:4px;align-items:center;border-right:1px solid #ccc;padding-right:8px}#visual-editor{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:48px;min-height:600px}</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="page left"></div><div class="page right"></div>
@@ -446,7 +446,7 @@ function asArray(v){
   if (typeof v === "string" && v.trim()) return v.split("\n").map(s=>s.trim()).filter(Boolean);
   return [];
 }
-function renderMarkdown(text){
+function renderMarkdown(text){ if(String(text||"").trim().startsWith("<")) return text;
   // Markdown leggero e sicuro: prima si fa l'escape, poi si applica la formattazione.
   const lines = String(text || "").split(/\n/);
   let html = "", inList = false;
@@ -992,20 +992,18 @@ function editorForm(c){
     field("Fonti (una per riga, con DOI/PMID)",
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>")) +
     '<div class="field"><label>Testo</label>' +
-    '<div class="toolbar">' +
-    '<button type="button" data-md="**" data-md2="**" title="Grassetto"><strong>B</strong></button>' +
-    '<button type="button" data-md="*" data-md2="*" title="Corsivo"><em>I</em></button>' +
-    '<button type="button" data-md="## " data-md2="">Titolo sezione</button>' +
-    '<button type="button" data-md="- " data-md2="">Elenco</button>' +
-    '<button type="button" data-md="### " data-md2="">Sottotitolo</button>' +
-    '<button type="button" data-md="> " data-md2="">Citazione</button>' +
-    '<button type="button" data-md="[" data-md2="](https://)">Link</button>' +
-    '<button type="button" data-md="\n---\n" data-md2="">Linea</button>' +
-    '<button type="button" data-md="\n| Voce | Valore |\n|---|---|\n|  |  |\n" data-md2="">▦ Tabella</button>' +
-    '<button type="button" id="preview-btn">Anteprima</button>' +
-    '<label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label>' +
-    '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button> <label class="btn ghost small" style="cursor:pointer">📄 Carica documento OpenOffice/PDF<input type="file" id="up-doc" accept=".pdf,.odt,.doc,.docx" style="display:none"></label></div>' +
-     '<div id="visual-editor" contenteditable="true" style="min-height:420px;border:1px solid #bbb;border-radius:12px;padding:18px;background:#fff;font-family:Georgia,serif;font-size:17px;line-height:1.65"></div><details><summary>Testo / HTML</summary><textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea></details>" +
+    '<div class="ribbon">' +
+    '<span class="grp"><button type="button" data-cmd="undo">↩</button><button type="button" data-cmd="redo">↪</button></span>' +
+    '<span class="grp"><select id="font-name"><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Inter</option><option>Roboto</option></select><select id="font-size"><option value="3">12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option></select>' +
+    '<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="strikeThrough"><s>S</s></button></span>' +
+    '<span class="grp"><input type="color" id="fore-color" title="Colore testo"><input type="color" id="hilite-color" value="#ffff00" title="Evidenziatore"></span>' +
+    '<span class="grp"><select id="block-style"><option value="p">Testo normale</option><option value="h2">Titolo sezione</option><option value="h3">Sottotitolo</option><option value="blockquote">Citazione</option></select>' +
+    '<button type="button" data-cmd="justifyLeft">⬅</button><button type="button" data-cmd="justifyCenter">⬌</button><button type="button" data-cmd="justifyRight">➡</button><button type="button" data-cmd="justifyFull">☰</button>' +
+    '<button type="button" data-cmd="insertUnorderedList">• Elenco</button><button type="button" data-cmd="insertOrderedList">1. Elenco</button><button type="button" id="insert-hr">Linea</button></span>' +
+    '<span class="grp"><button type="button" id="insert-link">Link</button><button type="button" id="insert-table">▦ Tabella</button><button type="button" id="insert-symbol">Ω Simboli</button><button type="button" id="preview-btn">Anteprima</button></span></div>' +
+    '<p><label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label> ' +
+    '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button> <label class="btn ghost small" style="cursor:pointer">📄 Carica documento OpenOffice/PDF<input type="file" id="up-doc" accept=".pdf,.odt,.doc,.docx" style="display:none"></label></p>' +
+ '<div id="visual-editor" contenteditable="true" style="min-height:420px;border:1px solid #bbb;border-radius:12px;padding:18px;background:#fff;font-family:Georgia,serif;font-size:17px;line-height:1.65"></div><details><summary>Testo / HTML</summary><textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea></details>" +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
     '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div></div></div>' +
     "<h3>5 · Immagini, file e podcast</h3><div class=\"grid2\">" +
@@ -1355,9 +1353,19 @@ function bindDashboard(){
     ta.value = ta.value.slice(0, start) + b.dataset.md + selected + (b.dataset.md2 || "") + ta.value.slice(end);
     ta.focus();
   }));
-  const updPreview = () => { const pb = $("#preview-body"); if (pb) pb.innerHTML = renderMarkdown($("#body-editor").value); };
+document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()=>{document.execCommand(b.dataset.cmd,false,null);$("#visual-editor").focus();}));
+  const fn=$("#font-name"); if(fn) fn.addEventListener("change",()=>document.execCommand("fontName",false,fn.value));
+  const fs=$("#font-size"); if(fs) fs.addEventListener("change",()=>document.execCommand("fontSize",false,fs.value));
+  const fc=$("#fore-color"); if(fc) fc.addEventListener("input",()=>document.execCommand("foreColor",false,fc.value));
+  const hc=$("#hilite-color"); if(hc) hc.addEventListener("input",()=>document.execCommand("hiliteColor",false,hc.value));
+  const bs=$("#block-style"); if(bs) bs.addEventListener("change",()=>document.execCommand("formatBlock",false,bs.value));
+  const il=$("#insert-link"); if(il) il.addEventListener("click",()=>{const u=prompt("Indirizzo link:","https://"); if(u) document.execCommand("createLink",false,u);});
+  const it=$("#insert-table"); if(it) it.addEventListener("click",()=>{document.execCommand("insertHTML",false,"<table border=1 style=width:100%><tr><td>Voce</td><td>Valore</td></tr><tr><td></td><td></td></tr></table><p></p>");});
+  const ih=$("#insert-hr"); if(ih) ih.addEventListener("click",()=>document.execCommand("insertHorizontalRule"));
+  const isy=$("#insert-symbol"); if(isy) isy.addEventListener("click",()=>document.execCommand("insertText",false,"Ω µ α β ± °"));
+  const updPreview = () => { const pb = $("#preview-body"); if (pb) pb.innerHTML = $("#body-editor").value.trim().startsWith("<") ? $("#body-editor").value : renderMarkdown($("#body-editor").value); };
   const be = $("#body-editor"); const ve = $("#visual-editor");
-  if (be && ve){ ve.innerHTML = renderMarkdown(be.value); ve.addEventListener("input", ()=>{ be.value = ve.innerText; updPreview(); }); be.addEventListener("input", ()=>{ ve.innerHTML = renderMarkdown(be.value); updPreview(); }); updPreview(); }
+  if (be && ve){ ve.innerHTML = be.value.trim().startsWith("<") ? be.value : renderMarkdown(be.value); ve.addEventListener("input", ()=>{ be.value = ve.innerHTML; updPreview(); }); be.addEventListener("input", ()=>{ ve.innerHTML = renderMarkdown(be.value); updPreview(); }); updPreview(); }
   const prevBtn = $("#preview-btn");
   if (prevBtn) prevBtn.addEventListener("click", updPreview);
   const up = (id, target, mediaType) => {
