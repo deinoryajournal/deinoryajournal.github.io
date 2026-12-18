@@ -1017,9 +1017,30 @@ function renderChrome(){
   $("#nav-login").textContent = state.user ? "Dashboard" : "Login editoriale";
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
+function viewSetPassword(){
+  return '<div class="reading"><h1>Imposta la tua password</h1>' +
+    '<p class="lede">Benvenuto in Deinorya Journal. Scegli la password per il tuo accesso editoriale.</p>' +
+    '<form id="setpass-form"><div class="field"><label for="sp-pass">Nuova password</label>' +
+    '<input type="password" id="sp-pass" required minlength="8" autocomplete="new-password"></div>' +
+    '<div id="setpass-msg"></div><button class="btn" type="submit">Salva password ed entra</button></form></div>';
+}
+function bindSetPassword(){
+  const f = $("#setpass-form");
+  if (!f) return;
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const {error} = await sb.auth.updateUser({password: $("#sp-pass").value});
+    if (error){ $("#setpass-msg").innerHTML = '<div class="error">Non riuscito: ' + esc(error.message) + "</div>"; return; }
+    await loadData();
+    location.hash = "#/dashboard"; render();
+  });
+}
 async function render(){
   if (!state.loaded) await loadData();
   renderChrome();
+  if (/type=(invite|recovery)/.test(location.hash) && sb){
+    $("#app").innerHTML = viewSetPassword(); bindSetPassword(); return;
+  }
   const raw = location.hash.replace(/^#\/?/, "");
   const [pathPart, queryPart] = raw.split("?");
   const params = new URLSearchParams(queryPart || "");
