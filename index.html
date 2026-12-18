@@ -673,7 +673,7 @@ function viewHome(){
     '<p class="lede">Articoli, report scientifici e podcast, con fonti e livello di evidenza.</p>' +
     '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti alla newsletter</a></section>' + supportBox();
   if (featured){
-    h += '<div class="section-title"><h2>Scelta dell\'editore</h2></div>' +
+    h += '<div class="section-title"><h2>In evidenza</h2></div>' +
       '<article class="featured">' + metaHtml(featured) +
       '<h2><a href="#/contenuto/' + slugOf(featured) + '" style="color:var(--navy)">' + esc(featured.title) + "</a></h2>" +
       (featured.subtitle ? '<p class="lede">' + esc(featured.subtitle) + "</p>" : "") +
@@ -685,7 +685,7 @@ function viewHome(){
     h += '<div class="section-title"><h2>I più letti</h2></div><div class="cards">' +
       mostRead.map(c=>cardHtml(c,true)).join("") + "</div>";
   if (latest.length)
-    h += '<div class="section-title"><h2>Ultimi contenuti</h2></div><div class="cards">' +
+    h += '<div class="section-title"><h2>Ultime pubblicazioni</h2></div><div class="cards">' +
       latest.map(c=>cardHtml(c,true)).join("") + "</div>";
   const lastPod = pub.filter(c => c.type === "podcast")
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
@@ -701,10 +701,14 @@ function viewHome(){
   if (recommended.length > 1)
     h += '<div class="section-title"><h2>Da leggere</h2></div><div class="cards">' +
       recommended.map(cardHtml).join("") + "</div>";
+  const reports = pub.filter(c => c.type === "report").slice(0,3);
+  if (reports.length)
+    h += '<div class="section-title"><h2>Ricerca e report</h2></div><div class="cards">' +
+      reports.map(c=>cardHtml(c,true)).join("") + "</div>";
   const disciplines = [...new Set(pub.map(c => c.category).filter(Boolean))];
   const tags = allTags();
   if (disciplines.length || tags.length)
-    h += '<div class="section-title"><h2>Esplora per disciplina e argomento</h2></div><div class="panel">' +
+    h += '<div class="section-title"><h2>Aree tematiche</h2></div><div class="panel">' +
       disciplines.map(d0 => '<a class="tag" href="#/ricerca?categoria=' + encodeURIComponent(d0) + '">' + esc(d0) + "</a>").join(" ") +
       (tags.length ? '<p style="margin:14px 0 0">' + tags.map(t =>
         '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</p>" : "") +
