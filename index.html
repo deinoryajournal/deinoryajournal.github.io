@@ -478,7 +478,7 @@ function renderMarkdown(text){
     else if (line.startsWith("|") && line.endsWith("|")){
       const cells = line.slice(1,-1).split("|").map(x=>x.trim());
       if (!cells.every(x=>/^-+$/.test(x)))
-        html += '<div style="display:flex;border:1px solid #c3c4c7">' + cells.map(x=>'<span style="flex:1;padding:8px;border-right:1px solid #c3c4c7">' + inline(x) + "</span>").join("") + "</div>";
+        html += '<div style="display:flex;border:1px solid #141414">' + cells.map(x=>'<span style="flex:1;padding:10px;border-right:1px solid #141414;font-family:Helvetica,Arial,sans-serif;font-size:14px">' + inline(x) + "</span>").join("") + "</div>";
     }
     else if (line === "---") html += '<hr style="border:0;border-top:3px double #141414;margin:26px 0">';
     else if (line.startsWith("## ")) html += "<h2>" + inline(line.slice(3)) + "</h2>";
