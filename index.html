@@ -1157,6 +1157,11 @@ async function viewDashboard(page){
   let items = await dashData();
   const allItems = items;
   if (page === "podcast") items = items.filter(c => c.type === "podcast");
+  if (state.editing !== null){
+    return '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div>' +
+      '<p><button class="btn ghost" id="editor-back">← Torna alla bacheca</button></p>' +
+      editorForm(state.editing) + "</div>";
+  }
   let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
@@ -1225,6 +1230,7 @@ async function uploadFile(file, targetInputName, mediaType){
   msg.innerHTML = '<div class="notice">File caricato: ' + esc(file.name) + "</div>";
 }
 function bindDashboard(){
+  const eb = $("#editor-back"); if (eb) eb.addEventListener("click", () => { state.editing = null; render(); });
   const ncForm = $("#new-collab-form");
   if (ncForm) ncForm.addEventListener("submit", async e => {
     e.preventDefault();
