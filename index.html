@@ -1037,7 +1037,7 @@ function settingsForm(){
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
 }
-function calendarPanel(items){
+function calendarPanel(allItems){
   const fmt = d => d ? new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}) : "—";
   const scheduled = items.filter(c => c.status === "pubblicato" && c.published_at && new Date(c.published_at) > new Date())
     .sort((a,b) => new Date(a.published_at) - new Date(b.published_at));
@@ -1049,7 +1049,7 @@ function calendarPanel(items){
     '<h3>Bozze da finire</h3>' + (drafts.length ? drafts.map(row).join("") : '<p class="muted">Nessuna bozza.</p>') +
     '<p><button class="btn ghost" id="backup-btn">Scarica backup dei contenuti</button></p></div>';
 }
-function statsPanel(items){
+function statsPanel(allItems){
   const pub = items.filter(c => c.status === "pubblicato");
   const totalViews = items.reduce((a,c) => a + (c.views || 0), 0);
   const byType = t => items.filter(c => c.type === t).length;
@@ -1075,13 +1075,16 @@ function statsPanel(items){
       : '<p class="muted">Ancora nessun contenuto.</p>') +
     '<p class="muted">Ogni apertura di un articolo, report o episodio conta una lettura.</p></div>';
 }
-async function viewDashboard(){
+async function viewDashboard(page){
+  page = page || "bacheca";
   if (!state.user){
     location.hash = "#/login";
     return '<div class="wrap"><p class="muted">Reindirizzamento al login…</p></div>';
   }
-  const items = await dashData();
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#" data-scroll="dash-top">🏠 Bacheca</a><a href="#" data-scroll="dash-contents">📝 Contenuti</a><a href="#" data-scroll="dash-contents">🎙 Podcast</a><a href="#" data-scroll="dash-stats">📊 Statistiche</a><a href="#" data-scroll="dash-collab">👥 Collaboratori</a><a href="#" data-scroll="dash-settings">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
+  let items = await dashData();
+  const allItems = items;
+  if (page === "podcast") items = items.filter(c => c.type === "podcast");
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1092,10 +1095,11 @@ async function viewDashboard(){
     '<button class="btn" id="new-content">+ Nuovo</button> ' +
     '<button class="btn ghost" id="logout">Esci</button> ' +
     '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
-    statsPanel(items) + calendarPanel(items) +
-    '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' +
+    (page === "bacheca" || page === "statistiche" ? statsPanel(items) : "") +
+    (page === "bacheca" ? calendarPanel(items) : "") +
+    (page === "bacheca" ? '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' : "") +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
-    '<div class="panel" id="dash-contents"><h2 style="margin-top:0">Contenuti</h2>';
+    (page === "contenuti" || page === "podcast" ? '<div class="panel" id="dash-contents"><h2 style="margin-top:0">' + (page === "podcast" ? "Podcast" : "Contenuti") + "</h2>" : '<div style="display:none">');
   if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
   else {
     h += '<table class="list"><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Letture</th><th>Azioni</th></tr>' +
@@ -1109,11 +1113,14 @@ async function viewDashboard(){
         '<button class="btn danger small" data-del="' + esc(c.id) + '">Elimina</button></td></tr>').join("") +
       "</table>";
   }
-  h += "</div>" + '<div class="panel"><h2 style="margin-top:0">La tua password</h2>' +
+  h += "</div>" + (page === "impostazioni" ? '<div class="panel"><h2 style="margin-top:0">La tua password</h2>' +
     '<p class="muted">Imposta o cambia la password per entrare da qualsiasi dispositivo.</p>' +
     '<form id="dash-pass-form"><div class="field"><label>Nuova password</label>' +
     '<input type="password" id="dash-pass" required minlength="8" autocomplete="new-password"></div>' +
-    '<div id="dash-pass-msg"></div><button class="btn" type="submit">Salva password</button></form></div>' + profileForm() + (isAdmin() ? collaboratorsPanel() + settingsForm() : "") + "</div>";
+    '<div id="dash-pass-msg"></div><button class="btn" type="submit">Salva password</button></form></div>' : "") +
+    (page === "impostazioni" ? profileForm() : "") +
+    (isAdmin() && page === "collaboratori" ? collaboratorsPanel() : "") +
+    (isAdmin() && page === "impostazioni" ? settingsForm() : "") + "</div>";
   return h;
 }
 async function uploadFile(file, targetInputName, mediaType){
@@ -1429,7 +1436,7 @@ async function render(){
   else if (route === "archivio") app.innerHTML = viewArchive();
   else if (TRUST_DEFAULTS[route]) app.innerHTML = viewTrust(route);
   else if (route === "login"){ app.innerHTML = viewLogin(); bindLogin(); }
-  else if (route === "dashboard"){ app.innerHTML = await viewDashboard(); bindDashboard(); }
+  else if (route === "dashboard"){ app.innerHTML = await viewDashboard(seg[1] || "bacheca"); bindDashboard(); }
   else app.innerHTML = '<div class="wrap"><div class="empty"><h1>Pagina non trovata</h1><p><a href="#/">Torna alla home</a></p></div></div>';
   bindFilters();
   const titles = {"":"Deinorya Journal — Scienza e sanità", articoli:"Articoli — Deinorya Journal",
