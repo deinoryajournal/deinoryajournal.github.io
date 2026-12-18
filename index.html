@@ -253,7 +253,7 @@ body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000
 <div class="bar"><i></i></div>
 </div>
 <script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},950)}},1400);</script>
-<div id="wp-adminbar" style="display:none"><a href="#/dashboard"><strong>Deinorya Journal</strong></a><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div>
+<div id="wp-adminbar" style="display:none"><a href="#/dashboard"><strong>Deinorya Journal</strong></a><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" id="admin-logout" style="color:#ffb3ba">🚪 Esci</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
 <header class="site" id="site-header">
@@ -1519,6 +1519,13 @@ async function render(){
   document.title = titles[route] || "Deinorya Journal";
 }
 window.addEventListener("hashchange", render);
+document.addEventListener("click", async e => {
+  if (e.target && e.target.id === "admin-logout"){
+    e.preventDefault();
+    if (sb) await sb.auth.signOut();
+    state.user = null; state.profile = null; location.hash = "#/login"; render();
+  }
+});
 /* ---------- grafica condivisione preset ---------- */
 function shareCard(c, format){
   const W = 1080, H = format === "storia" ? 1920 : 1080;
