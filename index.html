@@ -211,6 +211,13 @@ body.admin .btn.ghost{background:transparent;color:#141414;border-color:#141414}
 body.admin h1,body.admin h2,body.admin h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;color:#111}
 body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;border-radius:2px;background:#fff}
 .wp-sidebar{background:#141414 !important;border-radius:2px}
+
+.sc-player{display:flex;gap:16px;align-items:center;background:transparent;padding:14px 4px;border-top:1px solid #141414;border-bottom:1px solid #141414}
+.sc-play{flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:0;background:#f50;color:#fff;font-size:24px;cursor:pointer}
+.sc-wave{flex:1;display:flex;align-items:center;gap:2px;height:56px;cursor:pointer}
+.sc-wave i{flex:1;background:#c9c2b2;min-height:4px}
+.sc-wave i.on{background:#f50}
+.sc-time{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#666;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -547,6 +554,15 @@ function mediaHtml(c){
     return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta l\'episodio</a></p>';
   return "";
 }
+function scPlayerHtml(c){
+  const bars = Array.from({length:64},(_,i)=>'<i style="height:' + (18+Math.round(34*Math.abs(Math.sin(i*1.7)))) + 'px"></i>').join("");
+  return '<div class="sc-player">' +
+    '<button class="sc-play" type="button" data-sc-play aria-label="Play / pausa">▶</button>' +
+    '<div class="sc-wave" data-sc-wave>' + bars + '</div>' +
+    '<span class="sc-time" data-sc-time>0:00</span>' +
+    (c && c.media_url ? '<audio preload="metadata" data-sc-audio src="' + esc(c.media_url) + '"></audio>' : "") +
+    "</div>";
+}
 function cardHtml(c, compact){
   const img = safeUrl(c.image_url);
   return '<article class="card">' +
@@ -608,11 +624,10 @@ function viewHome(){
       (homePod.media_url && homePod.media_type === "video"
         ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:4px" src="' + esc(homePod.media_url) + '"></video>'
         : homePod.media_url && homePod.media_type !== "substack"
-        ? '<audio controls preload="metadata" style="width:100%" src="' + esc(homePod.media_url) + '"></audio>'
+        ? scPlayerHtml(homePod)
         : '<p><a class="btn ghost" href="#/contenuto/' + esc(homePod.id) + '">▶ Ascolta l\'episodio</a></p>') + "</div>"
-    : '<div class="panel" style="text-align:left"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Podcast</p>' +
-      '<h3 style="margin:6px 0">Il primo episodio sta arrivando</h3>' +
-      '<p class="muted">Qui troverai il player per ascoltare o guardare l\'ultimo episodio, con play e pausa.</p></div>';
+    : '<div style="text-align:left"><p class="muted sans" style="text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin:0">🎙 Podcast</p>' +
+      '<h3 style="margin:6px 0">Il primo episodio sta arrivando</h3>' + scPlayerHtml(null) + "</div>";
   let h = '<div class="wrap"><p class="dateline sans">' + esc(today) + ' · Deinorya Journal</p>' + homePlayer + '<section class="hero">' +
     '<blockquote style="font-family:\'Instrument Serif\',Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0;color:#111">«Nella vita non c\'è nulla da temere,<br>solo da capire.»</blockquote>' +
     '<p class="muted sans" style="letter-spacing:.12em;text-transform:uppercase;font-size:13px">Marie Curie</p>' +
@@ -1442,10 +1457,35 @@ document.addEventListener("submit", async e => {
       : '<div class="notice">Password salvata. D\'ora in poi entri con email e questa password.</div>';
   }
 });
+document.addEventListener("timeupdate", e => {
+  const audio = e.target;
+  if (!audio.hasAttribute || !audio.hasAttribute("data-sc-audio")) return;
+  const box = audio.closest(".sc-player"); if (!box) return;
+  const pct = audio.duration ? audio.currentTime / audio.duration : 0;
+  box.querySelectorAll(".sc-wave i").forEach((b,i,all)=>b.classList.toggle("on", i/all.length <= pct));
+  const t = box.querySelector("[data-sc-time]");
+  if (t) t.textContent = Math.floor(audio.currentTime/60) + ":" + String(Math.floor(audio.currentTime%60)).padStart(2,"0");
+}, true);
 document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
 });
 document.addEventListener("click", async e => {
+  const scBtn = e.target.closest && e.target.closest("[data-sc-play]");
+  if (scBtn){
+    const box = scBtn.closest(".sc-player"), audio = box && box.querySelector("[data-sc-audio]");
+    if (!audio){ alert("Il primo episodio sta arrivando: appena pubblicato, qui premi play."); return; }
+    if (audio.paused){ audio.play(); scBtn.textContent = "❚❚"; } else { audio.pause(); scBtn.textContent = "▶"; }
+    return;
+  }
+  const wave = e.target.closest && e.target.closest("[data-sc-wave]");
+  if (wave){
+    const box = wave.closest(".sc-player"), audio = box && box.querySelector("[data-sc-audio]");
+    if (audio && audio.duration){
+      const r = wave.getBoundingClientRect();
+      audio.currentTime = audio.duration * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    }
+    return;
+  }
   const rp = e.target.closest && e.target.closest("[data-reset-pass]");
   if (rp){
     const email = rp.dataset.resetPass;
