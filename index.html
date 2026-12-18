@@ -1005,7 +1005,7 @@ function editorForm(c){
     '<button type="button" id="preview-btn">Anteprima</button>' +
     '<label class="btn ghost small" style="cursor:pointer">Inserisci immagine nel testo<input type="file" id="up-body-image" accept="image/*" style="display:none"></label>' +
     '<button type="button" class="btn ghost small" id="insert-canva">Inserisci da Canva</button> <label class="btn ghost small" style="cursor:pointer">📄 Carica documento OpenOffice/PDF<input type="file" id="up-doc" accept=".pdf,.odt,.doc,.docx" style="display:none"></label></div>' +
-    '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
+     '<div id="visual-editor" contenteditable="true" style="min-height:420px;border:1px solid #bbb;border-radius:12px;padding:18px;background:#fff;font-family:Georgia,serif;font-size:17px;line-height:1.65"></div><details><summary>Testo / HTML</summary><textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea></details>" +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
     '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div></div></div>' +
     "<h3>5 · Immagini, file e podcast</h3><div class=\"grid2\">" +
@@ -1356,7 +1356,8 @@ function bindDashboard(){
     ta.focus();
   }));
   const updPreview = () => { const pb = $("#preview-body"); if (pb) pb.innerHTML = renderMarkdown($("#body-editor").value); };
-  const be = $("#body-editor"); if (be){ be.addEventListener("input", updPreview); updPreview(); }
+  const be = $("#body-editor"); const ve = $("#visual-editor");
+  if (be && ve){ ve.innerHTML = renderMarkdown(be.value); ve.addEventListener("input", ()=>{ be.value = ve.innerText; updPreview(); }); be.addEventListener("input", ()=>{ ve.innerHTML = renderMarkdown(be.value); updPreview(); }); updPreview(); }
   const prevBtn = $("#preview-btn");
   if (prevBtn) prevBtn.addEventListener("click", updPreview);
   const up = (id, target, mediaType) => {
