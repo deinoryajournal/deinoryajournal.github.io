@@ -275,7 +275,7 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 <h1>Deinorya</h1><div class="sub">Journal</div>
 <div class="bar"><i></i></div>
 </div>
-<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},950)}},1400);</script>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},950)}},1400);try{sb.from('visits').insert({page:location.hash||'#/',referrer:document.referrer||''}).then(()=>{})}catch(e){}</script>
 <div id="wp-adminbar" style="display:none"><a href="#/dashboard"><strong>Deinorya Journal</strong></a><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" id="admin-logout" style="color:#ffb3ba">🚪 Esci</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
@@ -1160,7 +1160,7 @@ function statsPanel(items){
   const byType = t => items.filter(c => c.type === t).length;
   const top = [...items].sort((a,b) => (b.views||0) - (a.views||0)).slice(0,5);
   const max = Math.max(1, ...top.map(c => c.views || 0));
-  return '<div class="panel" id="dash-stats"><h2 style="margin-top:0">Statistiche di lettura</h2>' +
+  return '<div class="panel" id="dash-stats"><h2 style="margin-top:0">Statistiche di lettura e visite</h2>' +
     '<div class="stats-grid">' +
     '<div class="stat"><b>' + totalViews + '</b>Letture totali</div>' +
     '<div class="stat"><b>' + pub.length + '</b>Contenuti pubblicati</div>' +
