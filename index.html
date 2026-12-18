@@ -1044,7 +1044,8 @@ function collaboratorsPanel(){
     '<p class="muted">Puoi modificare nome, foto, descrizione e ruolo di ognuno.</p>';
   if (!list.length) h += '<p class="muted">Nessun profilo.</p>';
   h += list.map(pr =>
-    '<form class="collab-form" data-id="' + esc(pr.id) + '" style="border-top:1px solid var(--line);padding:14px 0">' +
+    '<details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-size:18px"><strong>' + esc(pr.display_name || pr.email || "Utente") + '</strong> <span class="badge">' + esc(pr.role || "collaboratore") + '</span></summary>' +
+    '<form class="collab-form" data-id="' + esc(pr.id) + '" style="padding:14px 0">' +
     '<p style="margin:0 0 8px"><strong>' + esc(pr.display_name || pr.email || "Utente") + '</strong> ' +
     '<span class="muted">' + esc(pr.email || "") + '</span> ' +
     '<span class="badge">' + esc(pr.role || "collaboratore") + '</span> ' +
@@ -1058,7 +1059,7 @@ function collaboratorsPanel(){
     field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
     '<div class="collab-msg"></div><p><button class="btn small" type="submit">Salva modifiche</button> ' +
     '<button class="btn ghost small" type="button" data-reset-pass="' + esc(pr.email || "") + '">Invia link nuova password</button> ' +
-    (pr.role !== "amministratore" ? '<button class="btn ghost small" type="button" data-delete-collab="' + esc(pr.id) + '" style="color:#b00020">🗑 Elimina collaboratore</button>' : "") + '</p></form>'
+    (pr.role !== "amministratore" ? '<button class="btn ghost small" type="button" data-delete-collab="' + esc(pr.id) + '" style="color:#b00020">🗑 Elimina collaboratore</button>' : "") + '</p></form></details>'
   ).join("");
   return h + "</div>";
 }
