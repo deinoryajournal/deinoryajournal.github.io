@@ -165,9 +165,26 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
   body{background:#fff;font-size:12pt}
   main{padding:0}
 }
+/* editor stile WordPress */
+body.admin{background:#f0f0f1;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body.admin .masthead,body.admin .footer{display:none}
+body.admin .panel{background:#fff;border:1px solid #c3c4c7;border-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+body.admin .btn{background:#2271b1;border-color:#2271b1;border-radius:3px;font-family:inherit}
+body.admin .btn:hover{background:#135e96}
+body.admin .btn.ghost{background:#f6f7f7;color:#2271b1;border-color:#2271b1}
+body.admin input,body.admin select,body.admin textarea{border:1px solid #8c8f94;border-radius:4px;font-family:inherit;background:#fff}
+body.admin h1,body.admin h2,body.admin h3{font-family:inherit;font-weight:600;color:#1d2327}
+#wp-adminbar{display:none;background:#1d2327;color:#eee;padding:10px 18px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;position:sticky;top:0;z-index:50}
+#wp-adminbar a{color:#eee;text-decoration:none;margin-right:18px}
+#wp-adminbar a:hover{color:#72aee6}
+body.admin #wp-adminbar{display:block}
+.wp-sidebar{background:#1d2327;color:#eee;border-radius:4px;padding:14px;margin:22px 0}
+.wp-sidebar a{color:#eee;text-decoration:none;display:inline-block;margin:4px 14px 4px 0}
+.wp-sidebar a:hover{color:#72aee6}
 </style>
 </head>
 <body>
+<div id="wp-adminbar"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
 <header class="site">
   <div class="wrap">
@@ -919,7 +936,7 @@ async function viewDashboard(){
     return '<div class="wrap"><p class="muted">Reindirizzamento al login…</p></div>';
   }
   const items = await dashData();
-  let h = '<div class="wrap"><h1>Dashboard editoriale</h1>' +
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard">📝 Contenuti</a><a href="#/dashboard">🎙 Podcast</a><a href="#/dashboard">📊 Statistiche</a><a href="#/dashboard">👥 Collaboratori</a><a href="#/dashboard">🎨 Tema</a><a href="#/">🌐 Vedi sito</a></div><h1>Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1182,6 +1199,7 @@ function applyTheme(){
   }
 }
 function renderChrome(){
+  document.body.classList.toggle("admin", /^#\/(dashboard|login)/.test(location.hash));
   applyTheme();
   $("#demo-banner").innerHTML = DEMO
     ? '<div class="demo-banner">Modalità demo: Supabase non è ancora collegato (vedi config.js). I contenuti di prova restano in questo browser.</div>'
