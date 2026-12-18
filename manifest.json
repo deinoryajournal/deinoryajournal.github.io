@@ -1,0 +1,22 @@
+{
+  "name": "Deinorya Journal",
+  "short_name": "Deinorya",
+  "description": "Giornale di scienza e sanità: articoli, report e podcast.",
+  "start_url": "./#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f5b5c",
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

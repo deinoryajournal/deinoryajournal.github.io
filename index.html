@@ -10,6 +10,9 @@
 <meta property="og:url" content="https://deinoryajournal.github.io/">
 <meta property="og:image" content="https://deinoryajournal.github.io/anteprima-condivisione.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona-192.png">
+<meta name="theme-color" content="#0f5b5c">
 <title>Deinorya Journal — Scienza e sanità</title>
 <meta name="description" content="Deinorya Journal: giornale italiano di scienza e sanità. Articoli, report scientifici e podcast, con livello di evidenza e fonti.">
 <style>
@@ -925,7 +928,8 @@ async function viewDashboard(){
     '<option value="articolo">Articolo</option><option value="report">Report scientifico</option>' +
     '<option value="podcast">Podcast</option></select></label> ' +
     '<button class="btn" id="new-content">+ Nuovo</button> ' +
-    '<button class="btn ghost" id="logout">Esci</button></p>' +
+    '<button class="btn ghost" id="logout">Esci</button> ' +
+    '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
     statsPanel(items) + calendarPanel(items) +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
@@ -1338,6 +1342,14 @@ document.addEventListener("click", async e => {
     }
   });
 })();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+document.addEventListener("click", async e => {
+  if (!e.target.closest("[data-install-app]")) return;
+  if (deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; }
+  else alert("Per installare l'app: menu del browser (tre puntini) → Aggiungi a schermata Home / Installa app.");
+});
 render();
 </script>
 </body>
