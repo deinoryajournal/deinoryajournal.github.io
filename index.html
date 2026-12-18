@@ -912,16 +912,18 @@ function editorForm(c){
   return '<form id="content-form" class="panel"><h2 style="margin-top:0">' +
     (c.id ? "Modifica contenuto" : "Nuovo contenuto") + "</h2>" +
     '<input type="hidden" name="id" value="' + esc(c.id || "") + '">' +
-    '<div class="grid2">' +
+    '<h3>1 · Pubblicazione</h3><div class="grid2">' +
     field("Tipo", sel("type",[["articolo","Articolo"],["report","Report scientifico"],["podcast","Podcast"]],c.type)) +
-    field("Stato", sel("status",[["bozza","Bozza"],["pubblicato","Pubblicato / programmato"]],c.status)) +
-    "</div>" +
+    field("Stato", sel("status",[["bozza","✏️ Bozza"],["pubblicato","✔ Pubblicato / 🕐 programmato"]],c.status)) +
+    field("📅 Data e ora di uscita (futura = programmato)", '<input type="datetime-local" name="published_at" value="' + esc(pubLocal) + '">') +
+    "</div><p class=\"muted sans\">Bozza: solo tu la vedi. Pubblicato con data passata o vuota: esce subito. Pubblicato con data futura: esce da solo quel giorno, e lo vedi nel Calendario.</p>" +
+    "<h3>2 · Titolo e sintesi</h3>" +
     field("Titolo *", input("title", c.title)) +
     field("Sottotitolo", input("subtitle", c.subtitle)) +
     field("Sintesi iniziale", '<textarea name="summary">' + esc(c.summary || "") + "</textarea>") +
     field("Punti chiave (uno per riga)",
       '<textarea name="key_points">' + esc(asArray(c.key_points).join("\n")) + "</textarea>") +
-    '<div class="grid2">' +
+    "<h3>3 · Classificazione</h3><div class=\"grid2\">" +
     field("Livello di evidenza", sel("evidence_level",
       [["","—"],["in_vitro","In vitro"],["animale","Animale"],["uomo","Uomo"],["revisione","Revisione"]], c.evidence_level || "")) +
     field("Autore", input("author", c.author)) +
@@ -934,6 +936,7 @@ function editorForm(c){
         .filter((v,i,a)=>a.indexOf(v)===i).map(x=>'<option value="'+esc(x)+'">').join("") + "</datalist>") +
     field("Tag (separati da virgola, es. microbiota, dengue, polifenoli)", input("tags", asArray(c.tags).join(", "))) +
     "</div>" +
+    "<h3>4 · Fonti e testo</h3>" +
     field("Fonti (una per riga, con DOI/PMID)",
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>") +
     '<div class="field"><label>Testo</label>' +
@@ -948,7 +951,7 @@ function editorForm(c){
     '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>" +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
     '<div id="preview" class="panel" style="display:none"></div></div>' +
-    '<div class="grid2">' +
+    "<h3>5 · Immagini, file e podcast</h3><div class=\"grid2\">" +
     field("URL immagine di copertina", input("image_url", c.image_url, "url")) +
     field("…oppure carica un'immagine (max 50 MB)", '<input type="file" id="up-image" accept="image/*">') +
     field("URL file allegato (PDF/documento)", input("file_url", c.file_url, "url")) +
@@ -959,7 +962,7 @@ function editorForm(c){
     '<div class="grid2">' +
     field("Tipo media", sel("media_type",
       [["","—"],["audio","Audio (player)"],["video","Video (player)"],["substack","Link Substack"],["link","Link esterno"]], c.media_type || "")) +
-    field("Data di pubblicazione (futura = programmato)", '<input type="datetime-local" name="published_at" value="' + esc(pubLocal) + '">') +
+    "" +
     "</div>" +
     (isAdmin() ? '<div class="field"><label><input type="checkbox" name="editor_choice"' +
       (c.editor_choice ? " checked" : "") + '> Scelta dell\'editore (in evidenza in home)</label></div>' : "") +
