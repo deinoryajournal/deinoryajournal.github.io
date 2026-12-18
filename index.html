@@ -610,7 +610,8 @@ function viewDetail(id){
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
   h += sourcesHtml(c.sources);
   const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(c.title + " — Deinorya Journal");
-  h += '<div class="panel no-print"><h3 style="margin-top:0">Condividi</h3><p>' +
+  h += '<div class="panel no-print"><h3 style="margin-top:0">Condividi</h3>' +
+    '<p><button class="btn" data-native-share>Condividi sui tuoi social</button></p><p>' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTxt + "%20" + shareUrl + '">WhatsApp</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '">Facebook</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '">X</a> ' +
@@ -1281,7 +1282,17 @@ function shareCard(c, format){
   a.href = cv.toDataURL("image/png");
   a.download = "deinorya-" + format + ".png"; a.click();
 }
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
+  const ns = e.target.closest("[data-native-share]");
+  if (ns){
+    const id0 = (location.hash.match(/contenuto\/([^/?#]+)/) || [])[1];
+    const c0 = state.contents.find(v => String(v.id) === String(id0));
+    const data = {title: c0 ? c0.title : "Deinorya Journal",
+                  text: (c0 ? c0.title : "Deinorya Journal") + " — Deinorya Journal", url: location.href};
+    if (navigator.share){ try { await navigator.share(data); } catch(_){} }
+    else if (navigator.clipboard){ await navigator.clipboard.writeText(location.href); ns.textContent = "Link copiato"; }
+    return;
+  }
   const b = e.target.closest("[data-share-card]"); if (!b) return;
   const id = (location.hash.match(/contenuto\/([^/?#]+)/) || [])[1];
   const c = state.contents.find(v => String(v.id) === String(id));
