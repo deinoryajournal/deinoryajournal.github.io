@@ -284,8 +284,8 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
     <div class="topbar">
       <a class="brand" href="#/" id="brand">Deinorya<span class="brand-sub">Journal</span></a>
       <div class="sans" style="display:flex;gap:10px;align-items:center">
-        <a href="#/ricerca" aria-label="Cerca" title="Cerca" style="font-size:20px;text-decoration:none">🔍</a>
-        <a href="#/login" id="nav-login" aria-label="Login editoriale" title="Login editoriale" style="font-size:20px;text-decoration:none">🔑</a>
+        <a href="#/ricerca" aria-label="Cerca" title="Cerca" style="font-size:20px;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></a>
+        <a href="#/login" id="nav-login" aria-label="Login editoriale" title="Login editoriale" style="font-size:20px;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 4l3 3M14 7l3 3"/></svg></a>
         <a class="btn" id="subscribe-top" href="https://deinorya.substack.com" target="_blank" rel="noopener">Iscriviti</a>
       </div>
     </div>
@@ -1541,7 +1541,7 @@ function renderChrome(){
     ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
   const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
   $("#subscribe-top").href = sub; $("#subscribe-top").innerHTML = SUB_ICON + "Iscriviti";
-  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title); nl.innerHTML = "🔑";
+  const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title); nl.innerHTML = "<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 4l3 3M14 7l3 3"/></svg>";
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
 function viewSetPassword(){
