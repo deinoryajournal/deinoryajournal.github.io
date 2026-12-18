@@ -398,7 +398,7 @@ const SEED = [{
 
 const DEFAULT_SETTINGS = {
   social_instagram:"", social_facebook:"", social_x:"", social_youtube:"",
-  social_tiktok:"", social_substack:SUBSTACK_URL, paypal_url:"",
+  social_tiktok:"", social_substack:SUBSTACK_URL, paypal_url:"https://ko-fi.com/deinoryajournal",
   trust_chi_siamo:"", trust_politica_editoriale:"", trust_correzioni:"",
   trust_disclaimer_medico:"", trust_crediti_immagini:"",
   theme_primary:"#0f5b5c", theme_bg:"#fbf7ef", theme_font:"serif",
@@ -1088,7 +1088,7 @@ function settingsForm(){
     field("TikTok (URL)", input("social_tiktok", s.social_tiktok, "url")) +
     field("Substack (URL)", input("social_substack", s.social_substack, "url")) +
     "</div>" +
-    field("Link PayPal donazioni/abbonamenti (URL)", input("paypal_url", s.paypal_url, "url")) +
+    field("Link donazioni Ko-fi/PayPal (URL)", input("paypal_url", s.paypal_url, "url")) +
     "<h3>Tema grafico</h3>" +
     '<div class="grid2">' +
     field("Colore principale", input("theme_primary", s.theme_primary || "#0f5b5c", "color")) +
