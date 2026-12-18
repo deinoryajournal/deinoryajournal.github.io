@@ -1037,14 +1037,31 @@ function settingsForm(){
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
 }
-function calendarPanel(allItems){
+function calendarPanel(items){
   const fmt = d => d ? new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}) : "—";
   const scheduled = items.filter(c => c.status === "pubblicato" && c.published_at && new Date(c.published_at) > new Date())
     .sort((a,b) => new Date(a.published_at) - new Date(b.published_at));
   const drafts = items.filter(c => c.status !== "pubblicato");
   const row = c => '<div class="bar-row"><span>' + esc(c.title) + ' <span class="muted">(' +
     esc(TYPE_LABEL[c.type] || c.type) + ')</span></span><strong>' + fmt(c.published_at || c.updated_at) + "</strong></div>";
-  return '<div class="panel"><h2 style="margin-top:0">Calendario editoriale</h2>' +
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y, m, 1), days = new Date(y, m+1, 0).getDate();
+  const startDow = (first.getDay() + 6) % 7;
+  let cells = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].map(d=>'<div style="font-weight:700;text-align:center;padding:4px" class="sans">' + d + "</div>").join("");
+  for (let i=0;i<startDow;i++) cells += "<div></div>";
+  for (let d=1; d<=days; d++){
+    const dayItems = items.filter(c => { const dt = new Date(c.published_at || c.updated_at || 0);
+      return dt.getFullYear()===y && dt.getMonth()===m && dt.getDate()===d; });
+    cells += '<div style="border:1px solid var(--line);border-radius:8px;min-height:64px;padding:4px;' +
+      (d === now.getDate() ? "background:#f3e2c7;" : "") + '"><strong class="sans">' + d + "</strong>" +
+      dayItems.map(c=>'<div style="font-size:11px;line-height:1.25;margin-top:2px">' +
+        (c.status === "pubblicato" && new Date(c.published_at) > now ? "🕐 " : c.status !== "pubblicato" ? "✏️ " : "✔ ") +
+        esc(c.title.slice(0,28)) + "</div>").join("") + "</div>";
+  }
+  const monthName = now.toLocaleDateString("it-IT",{month:"long",year:"numeric"});
+  return '<div class="panel"><h2 style="margin-top:0">Calendario editoriale — ' + esc(monthName) + "</h2>" +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">' + cells + "</div>" +
+    '<p class="muted sans">🕐 programmato · ✏️ bozza da finire · ✔ pubblicato. Per programmare: apri il contenuto, stato Pubblicato e data futura.</p>' +
     '<h3>Programmati</h3>' + (scheduled.length ? scheduled.map(row).join("") : '<p class="muted">Nessuna uscita programmata.</p>') +
     '<h3>Bozze da finire</h3>' + (drafts.length ? drafts.map(row).join("") : '<p class="muted">Nessuna bozza.</p>') +
     '<p><button class="btn ghost" id="backup-btn">Scarica backup dei contenuti</button></p></div>';
@@ -1084,7 +1101,7 @@ async function viewDashboard(page){
   let items = await dashData();
   const allItems = items;
   if (page === "podcast") items = items.filter(c => c.type === "podcast");
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
+  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1096,7 +1113,7 @@ async function viewDashboard(page){
     '<button class="btn ghost" id="logout">Esci</button> ' +
     '<button class="btn ghost" data-install-app>📱 Installa app sul telefono</button></p>' +
     (page === "bacheca" || page === "statistiche" ? statsPanel(items) : "") +
-    (page === "bacheca" ? calendarPanel(items) : "") +
+    (page === "bacheca" || page === "calendario" ? calendarPanel(allItems) : "") +
     (page === "bacheca" ? '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' : "") +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     (page === "contenuti" || page === "podcast" ? '<div class="panel" id="dash-contents"><h2 style="margin-top:0">' + (page === "podcast" ? "Podcast" : "Contenuti") + "</h2>" : '<div style="display:none">');
