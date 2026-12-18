@@ -105,6 +105,8 @@ textarea{min-height:90px}
 textarea.body-editor{min-height:320px;font-family:Georgia,serif;line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 img,video{max-width:100%}
+.sub-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ff6719;vertical-align:-4px;margin-right:6px;flex:none}
+.sub-ic svg{width:11px;height:11px;fill:#fff}
 @media(max-width:1024px){.wrap{padding:0 18px}.cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}h1{font-size:38px}.hero h1{font-size:46px}}
 @media(max-width:700px){
   body{font-size:17px}
@@ -181,7 +183,7 @@ table.list td,table.list th{border-bottom:1px solid var(--line);padding:10px 8px
       <a href="#/articoli">Articoli</a><br>
       <a href="#/report">Report scientifici</a><br>
       <a href="#/podcast">Podcast</a><br>
-      <a href="https://deinorya.substack.com" target="_blank" rel="noopener">Newsletter su Substack</a>
+      <a href="https://deinorya.substack.com" target="_blank" rel="noopener"><span class="sub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4zM4 9.5h16V13H4zM4 15.5h16V21l-8-4.2L4 21z"/></svg></span>Newsletter su Substack</a>
     </div>
   </div>
 </footer>
@@ -345,6 +347,7 @@ function sourcesHtml(sources){
   }).join("");
   return '<div class="sources"><h3 style="margin-top:0">Fonti</h3><ul>' + items + "</ul></div>";
 }
+const SUB_ICON = '<span class="sub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4zM4 9.5h16V13H4zM4 15.5h16V21l-8-4.2L4 21z"/></svg></span>';
 function socialLinks(){
   const s = state.settings, out = [];
   const defs = [["social_instagram","Instagram"],["social_facebook","Facebook"],
@@ -352,7 +355,7 @@ function socialLinks(){
     ["social_substack","Substack"]];
   for (const [k,label] of defs){
     const u = safeUrl(s[k]);
-    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + label + "</a>");
+    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + (k === "social_substack" ? SUB_ICON : "") + label + "</a>");
   }
   return out;
 }
@@ -441,7 +444,7 @@ function mediaHtml(c){
   if (c.media_type === "audio") return '<audio controls preload="metadata" src="' + esc(u) + '"></audio>';
   if (c.media_type === "video") return '<video controls preload="metadata" src="' + esc(u) + '"></video>';
   if (c.media_type === "substack")
-    return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta / leggi su Substack</a></p>';
+    return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">' + SUB_ICON + 'Ascolta / leggi su Substack</a></p>';
   if (c.type === "podcast")
     return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">▶ Ascolta l\'episodio</a></p>';
   return "";
@@ -489,7 +492,7 @@ function bindFilters(){
 function subscribeBox(){
   return '<div class="subscribe-box"><h2 style="margin-top:0">Iscriviti alla newsletter</h2>' +
     '<p class="muted">Articoli e report di scienza e sanità, con fonti e livello di evidenza. La newsletter vive su Substack.</p>' +
-    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">Iscriviti gratis su Substack</a></div>';
+    '<a class="btn" href="' + SUBSTACK_URL + '" target="_blank" rel="noopener">' + SUB_ICON + 'Iscriviti gratis su Substack</a></div>';
 }
 
 /* ---------- pagine pubbliche ---------- */
@@ -1030,7 +1033,7 @@ function renderChrome(){
   $("#footer-paypal").innerHTML = pay
     ? '<a href="' + esc(pay) + '" target="_blank" rel="noopener">Donazioni / abbonamenti via PayPal</a>' : "";
   const sub = safeUrl(state.settings.social_substack) || SUBSTACK_URL;
-  $("#subscribe-top").href = sub;
+  $("#subscribe-top").href = sub; $("#subscribe-top").innerHTML = SUB_ICON + "Iscriviti";
   const nl = $("#nav-login"); nl.title = state.user ? "Dashboard" : "Login editoriale"; nl.setAttribute("aria-label", nl.title);
   $("#nav-login").href = state.user ? "#/dashboard" : "#/login";
 }
