@@ -993,7 +993,7 @@ function editorForm(c){
         .filter((v,i,a)=>a.indexOf(v)===i).map(x=>'<option value="'+esc(x)+'">').join("") + "</datalist>") +
     field("Tag (separati da virgola, es. microbiota, dengue, polifenoli)", input("tags", asArray(c.tags).join(", "))) +
     "</div>" +
-    "<h3>4 · Fonti e testo</h3>" +
+    (c.type==="podcast" ? "<h3>4 · Descrizione episodio</h3>" : "<h3>4 · Fonti e testo</h3>") +
     (c.type === "report" ? '<p class="muted">Sezioni del report, clicca per inserirle nel testo:</p><p class="toolbar">' +
       ["Abstract","Introduzione","Metodi","Risultati","Discussione","Limiti dello studio","Conclusioni","Riferimenti"].map(x =>
         '<button type="button" class="btn ghost small" data-md="\n## ' + x + '\n" data-md2="">+ ' + x + "</button>").join(" ") + "</p>" : "") +
