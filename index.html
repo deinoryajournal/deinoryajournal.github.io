@@ -668,7 +668,9 @@ function viewLogin(){
       '<div class="field"><label for="li-pass">Password</label>' +
       '<input type="password" id="li-pass" required autocomplete="current-password"></div>' +
       '<div id="login-error"></div>' +
-      '<button class="btn" type="submit">Accedi</button></form>';
+      '<button class="btn" type="submit">Accedi</button></form>' +
+      '<p style="margin-top:18px"><button type="button" class="btn ghost" id="forgot-pass">Password dimenticata? Inviami il link per impostarla</button></p>' +
+      '<p class="muted">Prima volta? Scrivi la tua email qui sopra e premi il pulsante: ricevi un link per creare la password.</p>';
   }
   return h + "</div>";
 }
@@ -687,6 +689,16 @@ function bindLogin(){
     if (error){ $("#login-error").innerHTML = '<div class="error">Accesso non riuscito: ' + esc(error.message) + "</div>"; return; }
     state.user = data.user; state.dashContents = null; await loadProfile();
     location.hash = "#/dashboard"; render();
+  });
+  const fp = $("#forgot-pass");
+  if (fp) fp.addEventListener("click", async () => {
+    const email = $("#li-email").value.trim();
+    const box = $("#login-error");
+    if (!email){ box.innerHTML = '<div class="error">Scrivi prima la tua email nel campo qui sopra.</div>'; return; }
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    box.innerHTML = error
+      ? '<div class="error">Invio non riuscito: ' + esc(error.message) + " (limite gratuito: 2 email all'ora).</div>"
+      : '<div class="notice">Link inviato a ' + esc(email) + ': apri il più recente e imposta la password.</div>';
   });
 }
 async function dashData(){
