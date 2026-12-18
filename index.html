@@ -1057,7 +1057,8 @@ function collaboratorsPanel(){
     "</div>" +
     field("Descrizione / biografia", '<textarea name="bio">' + esc(pr.bio || "") + "</textarea>") +
     '<div class="collab-msg"></div><p><button class="btn small" type="submit">Salva modifiche</button> ' +
-    '<button class="btn ghost small" type="button" data-reset-pass="' + esc(pr.email || "") + '">Invia link nuova password</button></p></form>'
+    '<button class="btn ghost small" type="button" data-reset-pass="' + esc(pr.email || "") + '">Invia link nuova password</button> ' +
+    (pr.role !== "amministratore" ? '<button class="btn ghost small" type="button" data-delete-collab="' + esc(pr.id) + '" style="color:#b00020">🗑 Elimina collaboratore</button>' : "") + '</p></form>'
   ).join("");
   return h + "</div>";
 }
@@ -1304,6 +1305,12 @@ function bindDashboard(){
     if (t === "podcast") state.editing.body = "Descrizione dell'episodio: argomenti trattati e ospiti.";
     render();
     const slot = $("#editor-slot"); if (slot) slot.scrollIntoView({behavior:"smooth"});
+  }));
+  document.querySelectorAll("[data-delete-collab]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Eliminare questo collaboratore dalla redazione?")) return;
+    const {error} = await sb.from("profiles").delete().eq("id", b.dataset.deleteCollab);
+    if (error){ alert("Non eliminato: " + error.message); return; }
+    await loadData(); render();
   }));
   document.querySelectorAll(".collab-form").forEach(f => f.addEventListener("submit", async e => {
     e.preventDefault();
