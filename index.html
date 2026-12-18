@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Deinorya Journal — giornale di scienza e sanità: articoli, report scientifici e podcast con fonti e livello di evidenza.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deinorya Journal — Scienza e sanità">
+<meta property="og:description" content="Articoli, report scientifici e podcast di scienza e sanità, con fonti e livello di evidenza.">
+<meta property="og:url" content="https://deinoryajournal.github.io/">
 <title>Deinorya Journal — Scienza e sanità</title>
 <meta name="description" content="Deinorya Journal: giornale italiano di scienza e sanità. Articoli, report scientifici e podcast, con livello di evidenza e fonti.">
 <style>
@@ -602,6 +607,12 @@ function viewDetail(id){
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
   h += sourcesHtml(c.sources);
+  const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(c.title + " — Deinorya Journal");
+  h += '<div class="panel no-print"><h3 style="margin-top:0">Condividi</h3><p>' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTxt + "%20" + shareUrl + '">WhatsApp</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '">Facebook</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '">X</a> ' +
+    '<button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia link</button></p></div>';
   h += '<div>' + asArray(c.tags).map(t =>
     '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>";
   if (socials.length || paypalHtml())
@@ -862,6 +873,18 @@ function settingsForm(){
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
 }
+function calendarPanel(items){
+  const fmt = d => d ? new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}) : "—";
+  const scheduled = items.filter(c => c.status === "pubblicato" && c.published_at && new Date(c.published_at) > new Date())
+    .sort((a,b) => new Date(a.published_at) - new Date(b.published_at));
+  const drafts = items.filter(c => c.status !== "pubblicato");
+  const row = c => '<div class="bar-row"><span>' + esc(c.title) + ' <span class="muted">(' +
+    esc(TYPE_LABEL[c.type] || c.type) + ')</span></span><strong>' + fmt(c.published_at || c.updated_at) + "</strong></div>";
+  return '<div class="panel"><h2 style="margin-top:0">Calendario editoriale</h2>' +
+    '<h3>Programmati</h3>' + (scheduled.length ? scheduled.map(row).join("") : '<p class="muted">Nessuna uscita programmata.</p>') +
+    '<h3>Bozze da finire</h3>' + (drafts.length ? drafts.map(row).join("") : '<p class="muted">Nessuna bozza.</p>') +
+    '<p><button class="btn ghost" id="backup-btn">Scarica backup dei contenuti</button></p></div>';
+}
 function statsPanel(items){
   const pub = items.filter(c => c.status === "pubblicato");
   const totalViews = items.reduce((a,c) => a + (c.views || 0), 0);
@@ -898,7 +921,7 @@ async function viewDashboard(){
     '<option value="podcast">Podcast</option></select></label> ' +
     '<button class="btn" id="new-content">+ Nuovo</button> ' +
     '<button class="btn ghost" id="logout">Esci</button></p>' +
-    statsPanel(items) +
+    statsPanel(items) + calendarPanel(items) +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     '<div class="panel"><h2 style="margin-top:0">Contenuti</h2>';
   if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
@@ -952,6 +975,16 @@ function bindDashboard(){
     else await sb.auth.signOut();
     state.user = null; state.profile = null; state.dashContents = null; state.editing = null;
     location.hash = "#/"; render();
+  });
+  const backupBtn = $("#backup-btn");
+  if (backupBtn) backupBtn.addEventListener("click", async () => {
+    const items = await dashData();
+    const blob = new Blob([JSON.stringify({esportato_il:new Date().toISOString(), contenuti:items}, null, 2)],
+      {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "deinorya-journal-backup.json"; a.click();
+    URL.revokeObjectURL(a.href);
   });
   const newBtn = $("#new-content");
   if (newBtn) newBtn.addEventListener("click", () => {
