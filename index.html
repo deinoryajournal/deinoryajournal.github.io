@@ -229,6 +229,7 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(430%)}}
 @media(prefers-reduced-motion:reduce){#splash .mol,#splash .bar i{animation:none}}
+body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20stroke%3D%22%236e1423%22%20stroke-width%3D%221.6%22%3E%3Cline%20x1%3D%2213%22%20y1%3D%2213%22%20x2%3D%2213%22%20y2%3D%224%22/%3E%3Cline%20x1%3D%2213%22%20y1%3D%2213%22%20x2%3D%2221%22%20y2%3D%2219%22/%3E%3Cline%20x1%3D%2213%22%20y1%3D%2213%22%20x2%3D%225%22%20y2%3D%2219%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%223.4%22%20fill%3D%22%230f5b5c%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%224%22%20r%3D%222.8%22%20fill%3D%22%236e1423%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2219%22%20r%3D%222.8%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2219%22%20r%3D%222.8%22%20fill%3D%22%23c9a227%22/%3E%3C/svg%3E") 13 13,auto}a,button{cursor:pointer}
 </style>
 </head>
 <body>
@@ -237,6 +238,7 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 <h1>Deinorya</h1><div class="sub">Journal</div>
 <div class="bar"><i></i></div>
 </div>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},500)}},1400);</script>
 <div id="wp-adminbar" style="display:none"><a href="#/"><strong>Deinorya Journal</strong></a><a href="#/dashboard">Dashboard</a><a href="#/dashboard">Articoli</a><a href="#/dashboard">Report</a><a href="#/dashboard">Podcast</a><a href="#/">Vedi sito</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
@@ -296,7 +298,7 @@ body.admin input,body.admin select,body.admin textarea{border:1px solid #b9b09a;
 </div>
 
 <script src="config.js">
-setTimeout(()=>{const sp=document.getElementById("splash"); if(sp){sp.classList.add("done"); setTimeout(()=>sp.remove(),700);}},1600);
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
