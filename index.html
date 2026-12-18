@@ -982,6 +982,9 @@ function editorForm(c){
     field("Tag (separati da virgola, es. microbiota, dengue, polifenoli)", input("tags", asArray(c.tags).join(", "))) +
     "</div>" +
     "<h3>4 · Fonti e testo</h3>" +
+    (c.type === "report" ? '<p class="muted">Sezioni del report, clicca per inserirle nel testo:</p><p class="toolbar">' +
+      ["Abstract","Introduzione","Metodi","Risultati","Discussione","Limiti dello studio","Conclusioni","Riferimenti"].map(x =>
+        '<button type="button" class="btn ghost small" data-md="\n## ' + x + '\n" data-md2="">+ ' + x + "</button>").join(" ") + "</p>" : "") +
     (c.type === "podcast" ? '<input type="hidden" name="sources" value="' + esc(c.sources || "") + '">' :
     field("Fonti (una per riga, con DOI/PMID)",
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>")) +
