@@ -897,7 +897,9 @@ function editorForm(c){
       (c.editor_choice ? " checked" : "") + '> Scelta dell\'editore (in evidenza in home)</label></div>' : "") +
     '<div id="form-msg"></div>' +
     '<p><button class="btn" type="submit">Salva</button> ' +
-    '<button class="btn ghost" type="button" id="cancel-edit">Annulla</button></p></form>';
+    '<button class="btn ghost" type="button" id="publish-substack">Pubblica anche su Substack</button> ' +
+    '<button class="btn ghost" type="button" id="cancel-edit">Annulla</button></p>' +
+    '<p class="muted">“Pubblica anche su Substack” copia titolo, sintesi e testo e apre Substack: incolla e invia. Prima salva qui con stato Pubblicato.</p></form>';
 }
 function collaboratorsPanel(){
   const list = state.profiles || [];
@@ -1390,7 +1392,19 @@ function shareCard(c, format){
   a.href = cv.toDataURL("image/png");
   a.download = "deinorya-" + format + ".png"; a.click();
 }
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
+  if (e.target.id === "publish-substack"){
+    const f = e.target.closest("form"); if (!f) return;
+    const get = n => (f.elements[n] ? f.elements[n].value : "");
+    const text = get("title") + "\n\n" + (get("subtitle") ? get("subtitle") + "\n\n" : "") +
+      (get("summary") ? get("summary") + "\n\n" : "") + get("body") +
+      (get("sources") ? "\n\nFonti\n" + get("sources") : "");
+    try { await navigator.clipboard.writeText(text); } catch(err){}
+    window.open("https://deinorya.substack.com/publish/post", "_blank", "noopener");
+    const m = document.querySelector("#form-msg");
+    if (m) m.innerHTML = '<div class="notice">Testo copiato: incollalo su Substack e invia. Ricorda di salvare anche qui.</div>';
+    return;
+  }
   const coffee = e.target.closest && e.target.closest("#nav-coffee");
   if (!coffee) return;
   e.preventDefault();
