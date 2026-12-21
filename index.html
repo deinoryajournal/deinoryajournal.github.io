@@ -1008,7 +1008,7 @@ function editorForm(c){
     field("Fonti (una per riga, con DOI/PMID)",
       '<textarea name="sources">' + esc(c.sources || "") + "</textarea>")) +
     '<div class="field"><label>Testo</label>' +
-    (c.type === "article" ? '<div class="ribbon" aria-label="Barra degli strumenti editor">' +
+    (c.type === "articolo" ? '<div class="ribbon" aria-label="Barra degli strumenti editor">' +
     '<span class="grp"><span class="grp-controls"><button type="button" data-cmd="undo" title="Annulla (Ctrl+Z)">↩</button><button type="button" data-cmd="redo" title="Ripristina (Ctrl+Y)">↪</button></span><small>Cronologia</small></span>' +
     '<span class="grp"><span class="grp-controls"><select id="font-name" title="Tipo di carattere"><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Inter</option><option>Roboto</option></select><select id="font-size"><option value="3">12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option></select>' +
     '<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="Barrato"><s>S</s></button></span><small>Carattere</small></span>' +
