@@ -683,8 +683,13 @@ function subscribeBox(){
 function viewHome(){
   const pub = published();
   const featured = pub.find(c => c.editor_choice) || pub[0];
-  const mostRead = [...pub].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
-  const latest = [...pub].sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
+  const seenHome = new Set(featured ? [featured.id] : []);
+  const mostRead = [...pub].filter(c => (c.views||0) > 0 && !seenHome.has(c.id))
+    .sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3);
+  mostRead.forEach(c => seenHome.add(c.id));
+  const latest = [...pub].filter(c => !seenHome.has(c.id))
+    .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||""))).slice(0,6);
+  latest.forEach(c => seenHome.add(c.id));
   const today = new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const homePod = pub.filter(c => c.type === "podcast")
     .sort((a,b)=>String(b.published_at||"").localeCompare(String(a.published_at||"")))[0];
@@ -727,11 +732,12 @@ function viewHome(){
         ? '<audio controls preload="none" style="width:100%" src="' + esc(lastPod.media_url) + '"></audio>'
         : '<p><a class="btn ghost" href="#/contenuto/' + slugOf(lastPod) + '">Ascolta l\'episodio</a></p>') + "</div>";
   }
-  const recommended = pub.filter(c => c.editor_choice).slice(0,3);
+  const recommended = pub.filter(c => c.editor_choice && !seenHome.has(c.id)).slice(0,3);
+  recommended.forEach(c => seenHome.add(c.id));
   if (recommended.length > 1)
     h += '<div class="section-title"><h2>Da leggere</h2></div><div class="cards">' +
       recommended.map(cardHtml).join("") + "</div>";
-  const reports = pub.filter(c => c.type === "report").slice(0,3);
+  const reports = pub.filter(c => c.type === "report" && !seenHome.has(c.id)).slice(0,3);
   if (reports.length)
     h += '<div class="section-title"><h2>Ricerca e report</h2></div><div class="cards">' +
       reports.map(c=>cardHtml(c,true)).join("") + "</div>";
