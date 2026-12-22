@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Deinorya Journal — Scienza e sanità</title>
+    <link>https://deinoryajournal.github.io/</link>
+    <atom:link href="https://deinoryajournal.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Giornale di scienza e sanità: articoli, report scientifici e podcast con fonti e livello di evidenza.</description>
+    <language>it-IT</language>
+    <lastBuildDate>Tue, 22 Dec 2026 08:30:00 +0100</lastBuildDate>
+    <item>
+      <title>Delphinium vestitum, l'erba himalayana sotto la lente: antiossidante e antibatterica in provetta, ma tossicità da non sottovalutare</title>
+      <link>https://deinoryajournal.github.io/report/delphinium-vestitum-erba-himalayana/</link>
+      <guid isPermaLink="true">https://deinoryajournal.github.io/report/delphinium-vestitum-erba-himalayana/</guid>
+      <description>Delphinium vestitum, erba himalayana antiossidante e antibatterica in vitro: profilo fitochimico, numeri dello studio e tossicità degli alcaloidi.</description>
+      <dc:creator>Mattia Nigro</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Report scientifici</category>
+    </item>
+    <item>
+      <title>BRP3, un peptide che nei topi riduce appetito e peso senza avversione al gusto: perché non è ancora un'alternativa ai GLP-1</title>
+      <link>https://deinoryajournal.github.io/report/brp3-peptide-appetito-peso-glp-1/</link>
+      <guid isPermaLink="true">https://deinoryajournal.github.io/report/brp3-peptide-appetito-peso-glp-1/</guid>
+      <description>BRP3, peptide che nei topi riduce appetito e peso senza avversione al gusto: risultati, limiti e perché non è ancora un'alternativa ai GLP-1.</description>
+      <dc:creator>Mattia Nigro</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Report scientifici</category>
+    </item>
+    <item>
+      <title>Triphala: tre frutti, un virus e una domanda aperta</title>
+      <link>https://deinoryajournal.github.io/articoli/triphala-tre-frutti-un-virus-e-una-domanda-aperta/</link>
+      <guid isPermaLink="true">https://deinoryajournal.github.io/articoli/triphala-tre-frutti-un-virus-e-una-domanda-aperta/</guid>
+      <description>Triphala e Neem contro il virus Dengue in vitro: cosa ha mostrato lo studio su Scientific Reports e perché non è una terapia. Fonti e livello di evidenza.</description>
+      <dc:creator>Mattia Nigro</dc:creator>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Articoli</category>
+    </item>
+  </channel>
+</rss>
