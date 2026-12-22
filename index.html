@@ -267,7 +267,7 @@ body.admin .btn.ghost{background:#f6f7f7;color:#2271b1;border:1px solid #2271b1}
 
 #content-form .toolbar button{min-width:36px;padding:7px 10px;border:1px solid #c3c4c7;background:#f6f7f7;border-radius:3px;cursor:pointer;font-size:14px}
 #content-form .toolbar button:hover{background:#2271b1;color:#fff}
-body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);padding:28px;margin:18px 0}body.admin .card{border:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06)}.ribbon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3f3f3;padding:10px;border-radius:12px}.ribbon .grp{display:flex;gap:4px;align-items:center;border-right:1px solid #ccc;padding-right:8px}#visual-editor{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:48px;min-height:600px}.ribbon{flex-wrap:wrap;align-items:stretch;gap:0;padding:8px 4px;background:#f3f2f1;border:1px solid #d2d0ce;border-radius:8px;position:sticky;top:52px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);padding:28px;margin:18px 0}body.admin .card{border:none;border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06)}.ribbon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3f3f3;padding:10px;border-radius:12px}.ribbon .grp{display:flex;gap:4px;align-items:center;border-right:1px solid #ccc;padding-right:8px}#visual-editor{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:48px;min-height:600px}.ribbon{flex-wrap:wrap;align-items:stretch;gap:0;padding:8px 4px;background:#f3f2f1;border:1px solid #d2d0ce;border-radius:8px;position:sticky;top:52px;z-index:45;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .ribbon .grp{display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:2px 10px;border-right:1px solid #d2d0ce}
 .ribbon .grp:last-child{border-right:none}
 .ribbon .grp-controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
@@ -519,10 +519,23 @@ function sourcesHtml(sources){
   if (!lines.length) return "";
   const items = lines.map(line => {
     let h = esc(line);
+    const links = [];
+    const stash = html => "\u0001" + (links.push(html) - 1) + "\u0002";
+    // URL completi e domini nudi (es. eur-lex.europa.eu/...): link diretti cliccabili.
+    h = h.replace(/https?:\/\/[^\s<]+/g, u => {
+      const clean = u.replace(/[).,;]+$/, "");
+      return stash('<a href="' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
+    });
+    h = h.replace(/(^|[\s(])((?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:\/[^\s<]*)?)/gi, (m, pre, u) => {
+      if (/^\d+\.\d+$/.test(u)) return m;
+      const clean = u.replace(/[).,;]+$/, "");
+      return pre + stash('<a href="https://' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
+    });
     h = h.replace(/10\.\d{4,9}\/[^\s,;]+/g, doi =>
-      '<a href="https://doi.org/' + doi.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + doi + "</a>");
+      stash('<a href="https://doi.org/' + doi.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + doi + "</a>"));
     h = h.replace(/PMID:\s*(\d+)/gi, (m, id) =>
-      'PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>");
+      'PMID: ' + stash('<a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>"));
+    h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)]);
     return "<li>" + h + "</li>";
   }).join("");
   return '<div class="sources"><h3 style="margin-top:0">Fonti</h3><ul>' + items + "</ul></div>";
@@ -774,7 +787,10 @@ function viewList(type, params){
   return '<div class="wrap"><h1>' + titles[type] + '</h1><p class="lede">' + intros[type] + "</p>" +
     filtersHtml(TYPE_ROUTE[type], params) +
     (items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
-                  : '<div class="empty">Nessun contenuto in questa sezione con i filtri scelti.</div>') +
+                  : '<div class="empty">' + ((params.get("categoria") || params.get("tag"))
+                      ? "Nessun contenuto in questa sezione con i filtri scelti."
+                      : (type === "podcast" ? "Nessun episodio ancora: il primo sta arrivando."
+                        : "Nessun contenuto pubblicato in questa sezione per ora.")) + "</div>") +
     subscribeBox() + "</div>";
 }
 async function incrementViews(c){
@@ -1174,7 +1190,7 @@ function statsPanel(items){
   const pub = items.filter(c => c.status === "pubblicato");
   const totalViews = items.reduce((a,c) => a + (c.views || 0), 0);
   const byType = t => items.filter(c => c.type === t).length;
-  const top = [...items].sort((a,b) => (b.views||0) - (a.views||0)).slice(0,5);
+  const top = [...items].filter(c => (c.views||0) > 0).sort((a,b) => (b.views||0) - (a.views||0)).slice(0,5);
   const max = Math.max(1, ...top.map(c => c.views || 0));
   return '<div class="panel" id="dash-stats"><h2 style="margin-top:0">Statistiche di lettura e visite</h2>' +
     '<div class="stats-grid">' +
@@ -1193,7 +1209,7 @@ function statsPanel(items){
     (top.length ? top.map(c =>
       '<div class="bar-row"><span>' + esc(c.title) + '</span><strong>' + (c.views||0) + ' letture</strong>' +
       '<span class="bar"><i style="width:' + Math.round((c.views||0)/max*100) + '%"></i></span></div>').join("")
-      : '<p class="muted">Ancora nessun contenuto.</p>') +
+      : '<p class="muted">Ancora nessuna lettura registrata.</p>') +
     '<p class="muted">Ogni apertura di un articolo, report o episodio conta una lettura.</p></div>';
 }
 async function viewDashboard(page){
@@ -1396,7 +1412,14 @@ document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()
   const it=$("#insert-table"); if(it) it.addEventListener("click",()=>{document.execCommand("insertHTML",false,"<table border=1 style=width:100%><tr><td>Voce</td><td>Valore</td></tr><tr><td></td><td></td></tr></table><p></p>");});
   const ih=$("#insert-hr"); if(ih) ih.addEventListener("click",()=>document.execCommand("insertHorizontalRule"));
   const isy=$("#insert-symbol"); if(isy) isy.addEventListener("click",()=>document.execCommand("insertText",false,"Ω µ α β ± °"));
-  const updPreview = () => { const pb = $("#preview-body"); if (pb) pb.innerHTML = $("#body-editor").value.trim().startsWith("<") ? $("#body-editor").value : renderMarkdown($("#body-editor").value); };
+  const updPreview = () => { const pb = $("#preview-body"); if (!pb) return;
+    const val = n => { const el = document.querySelector('#content-form [name="' + n + '"]'); return el ? el.value.trim() : ""; };
+    const cover = safeUrl(val("image_url"));
+    pb.innerHTML = (val("title") ? "<h2>" + esc(val("title")) + "</h2>" : "") +
+      (val("subtitle") ? '<p class="lede">' + esc(val("subtitle")) + "</p>" : "") +
+      (cover ? '<p><img src="' + esc(cover) + '" alt="" style="width:100%;border-radius:14px"></p>' : "") +
+      (val("summary") ? '<div class="summary"><strong>Sintesi.</strong> ' + esc(val("summary")) + "</div>" : "") +
+      ($("#body-editor").value.trim().startsWith("<") ? cleanHtml($("#body-editor").value) : renderMarkdown($("#body-editor").value)); };
   const be = $("#body-editor"); const ve = $("#visual-editor");
   if (be){ if (ve){ ve.innerHTML = be.value.trim().startsWith("<") ? be.value : renderMarkdown(be.value); ve.addEventListener("input", ()=>{ be.value = ve.innerHTML; updPreview(); }); } be.addEventListener("input", ()=>{ if (ve) ve.innerHTML = be.value.trim().startsWith("<") ? be.value : renderMarkdown(be.value); updPreview(); }); updPreview(); }
   const prevBtn = $("#preview-btn");
