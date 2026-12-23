@@ -6,7 +6,16 @@
     <atom:link href="https://deinoryajournal.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Giornale di scienza e sanità: articoli, report scientifici e podcast con fonti e livello di evidenza.</description>
     <language>it-IT</language>
-    <lastBuildDate>Tue, 22 Dec 2026 08:30:00 +0100</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:35:00 +0100</lastBuildDate>
+    <item>
+      <title>Covid grave, nei polmoni la Spike spegne l'aiuto dei linfociti T ai linfociti B: lo studio di Siena</title>
+      <link>https://deinoryajournal.github.io/report/covid-grave-spike-linfociti-t-b-siena/</link>
+      <guid isPermaLink="true">https://deinoryajournal.github.io/report/covid-grave-spike-linfociti-t-b-siena/</guid>
+      <description>Covid grave: nei polmoni la Spike blocca il dialogo tra linfociti T e B e frena gli anticorpi. Lo studio di Siena su Science Translational Medicine.</description>
+      <dc:creator>Mattia Nigro</dc:creator>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Report scientifici</category>
+    </item>
     <item>
       <title>UE vieta senna, cascara, frangola e rabarbaro in tisane e integratori dal 2027</title>
       <link>https://deinoryajournal.github.io/articoli/ue-vieta-senna-cascara-frangola-rabarbaro-tisane-integratori-2027/</link>
