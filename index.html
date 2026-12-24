@@ -531,8 +531,10 @@ function sourcesHtml(sources){
       const clean = u.replace(/[).,;]+$/, "");
       return pre + stash('<a href="https://' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
     });
-    h = h.replace(/10\.\d{4,9}\/[^\s,;]+/g, doi =>
-      stash('<a href="https://doi.org/' + doi.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + doi + "</a>"));
+    h = h.replace(/10\.\d{4,9}\/[^\s,;]+/g, doi => {
+      const clean = doi.replace(/[).]+$/, "");
+      return stash('<a href="https://doi.org/' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + doi.slice(clean.length);
+    });
     h = h.replace(/PMID:\s*(\d+)/gi, (m, id) =>
       'PMID: ' + stash('<a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>"));
     h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)]);
@@ -629,7 +631,7 @@ function metaHtml(c){
   if (c.author) bits.push("<span>di " + authorLink(c) + "</span>");
   if (c.published_at) bits.push("<span>" + esc(fmtDate(c.published_at)) + "</span>");
   bits.push("<span>" + readingTime(c) + " min di lettura</span>");
-  bits.push("<span>" + (c.views || 0) + " letture</span>");
+  bits.push("<span>" + (c.views || 0) + ((c.views || 0) === 1 ? " lettura" : " letture") + "</span>");
   return '<div class="meta">' + bits.join("") + "</div>";
 }
 function mediaHtml(c){
@@ -817,7 +819,7 @@ function viewDetail(id){
     '<div class="meta"><span>di <strong>' + authorLink(c) + "</strong></span>" +
     (c.published_at ? "<span>Pubblicato il " + esc(fmtDate(c.published_at)) + "</span>" : "") +
     (c.updated_at ? "<span>Aggiornato il " + esc(fmtDate(c.updated_at)) + "</span>" : "") +
-    "<span>" + readingTime(c) + " min di lettura</span><span>" + (c.views || 0) + " letture</span></div>";
+    "<span>" + readingTime(c) + " min di lettura</span><span>" + (c.views || 0) + ((c.views || 0) === 1 ? " lettura" : " letture") + "</span></div>";
   if (img) h += '<p><img src="' + esc(img) + '" alt="" style="width:100%;border-radius:14px"></p>';
   if (c.summary) h += '<div class="summary"><strong>Sintesi.</strong> ' + esc(c.summary) + "</div>";
   if (kp.length) h += '<div class="keypoints"><h3>Punti chiave</h3><ul>' +
@@ -1207,7 +1209,7 @@ function statsPanel(items){
     '<p><button class="btn ghost small" id="quick-save" type="button">Salva idea</button> <span class="muted" id="quick-msg"></span></p>' +
     '<h3>Più letti</h3>' +
     (top.length ? top.map(c =>
-      '<div class="bar-row"><span>' + esc(c.title) + '</span><strong>' + (c.views||0) + ' letture</strong>' +
+      '<div class="bar-row"><span>' + esc(c.title) + '</span><strong>' + (c.views||0) + ((c.views||0) === 1 ? ' lettura' : ' letture') + '</strong>' +
       '<span class="bar"><i style="width:' + Math.round((c.views||0)/max*100) + '%"></i></span></div>').join("")
       : '<p class="muted">Ancora nessuna lettura registrata.</p>') +
     '<p class="muted">Ogni apertura di un articolo, report o episodio conta una lettura.</p></div>';
