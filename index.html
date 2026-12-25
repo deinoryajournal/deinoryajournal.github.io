@@ -27,7 +27,7 @@
 <title>Deinorya Journal — Scienza e sanità</title>
 <style>
 :root{
-  --cream:#fbf7ef; --paper:#fffdf8; --ink:#1d2733; --muted:#66707c;
+  --cream:#ffffff; --paper:#ffffff; --ink:#1d2733; --muted:#66707c;
   --teal:#0f5b5c; --teal-dark:#0a4243; --navy:#12304a; --line:#e5dcc9;
   --accent:#c96f2e; --radius:14px;
 }
@@ -124,6 +124,9 @@ input[type=datetime-local],select,textarea{width:100%;padding:10px 12px;
 textarea{min-height:90px}
 textarea.body-editor{min-height:320px;font-family:Georgia,serif;line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section-logo{display:block;max-height:56px;max-width:190px;width:auto;object-fit:contain;margin:0 0 10px}
+.logo-preview{display:block;max-height:64px;max-width:220px;width:auto;object-fit:contain;margin:8px 0}
+@media(max-width:700px){.section-logo{max-height:44px;max-width:160px}}
 img,video{max-width:100%}
 .sub-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ff6719;vertical-align:-4px;margin-right:6px;flex:none}
 .sub-ic svg{width:11px;height:11px;fill:#fff}
@@ -198,17 +201,17 @@ body.admin #masthead-toggle{display:block !important}
 @media(max-width:700px){.topbar{grid-template-columns:1fr;justify-items:center}.topbar .brand{grid-column:1;text-align:center}.topbar>div{grid-column:1;justify-self:center}}
 
 /* Tema londinese scientifico */
-body{background:#f7f3ea;color:#141414}
-header.site{background:#f7f3ea;border-bottom:3px double #141414}
+body{background:#ffffff;color:#141414}
+header.site{background:#ffffff;border-bottom:3px double #141414}
 .brand{color:#111}
 nav.main{border-top:1px solid #141414;border-bottom:1px solid #141414;padding:8px 0;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
 nav.main a{color:#141414} nav.main a.active{color:#8a1f2d;border-bottom:2px solid #8a1f2d}
 .dateline{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-size:12px;border-top:1px solid #141414;border-bottom:1px solid #141414;padding:6px 0;margin:10px 0 18px}
-.card,.panel{background:#fffdf8;border:1px solid #d8d0bf;border-top:3px solid #141414;border-radius:2px;box-shadow:none}
+.card,.panel{background:#ffffff;border:1px solid #d8d0bf;border-top:3px solid #141414;border-radius:2px;box-shadow:none}
 .section-title h2{text-transform:uppercase;letter-spacing:.12em;font-size:15px;border-bottom:2px solid #141414;padding-bottom:6px}
 .btn{background:#8a1f2d;border-radius:2px;text-transform:uppercase;letter-spacing:.06em}
 .tag{border:1px solid #141414;border-radius:2px;background:transparent;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
-footer.site{border-top:3px double #141414;background:#f7f3ea}
+footer.site{border-top:3px double #141414;background:#ffffff}
 blockquote{color:#111}
 
 /* Dashboard in stile Deinorya Journal */
@@ -420,7 +423,8 @@ const DEFAULT_SETTINGS = {
   trust_chi_siamo:"", trust_politica_editoriale:"", trust_correzioni:"",
   trust_disclaimer_medico:"", trust_crediti_immagini:"",
   theme_primary:"#0f5b5c", theme_bg:"#fbf7ef", theme_font:"serif",
-  theme_title:"Deinorya Journal", theme_tagline:"", theme_logo_url:""
+  theme_title:"Deinorya Journal", theme_tagline:"", theme_logo_url:"",
+  logo_report_url:"", logo_podcast_url:""
 };
 
 const TRUST_DEFAULTS = {
@@ -786,7 +790,11 @@ function viewList(type, params){
   };
   const items = published().filter(c => c.type === type &&
     matches(c, "", params.get("categoria") || "", params.get("tag") || ""));
-  return '<div class="wrap"><h1>' + titles[type] + '</h1><p class="lede">' + intros[type] + "</p>" +
+  const sectionLogo = safeUrl(type === "report" ? state.settings.logo_report_url
+    : type === "podcast" ? state.settings.logo_podcast_url : "");
+  return '<div class="wrap">' +
+    (sectionLogo ? '<img class="section-logo" src="' + esc(sectionLogo) + '" alt="Logo ' + titles[type] + '" onerror="this.remove()">' : "") +
+    '<h1>' + titles[type] + '</h1><p class="lede">' + intros[type] + "</p>" +
     filtersHtml(TYPE_ROUTE[type], params) +
     (items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
                   : '<div class="empty">' + ((params.get("categoria") || params.get("tag"))
@@ -1150,6 +1158,19 @@ function settingsForm(){
     field("Nome del giornale", input("theme_title", s.theme_title)) +
     field("Sottotitolo testata", input("theme_tagline", s.theme_tagline)) +
     "</div>" +
+    "<h3>Loghi sezioni</h3>" +
+    '<p class="muted">Carica il logo Deinorya Report e il logo Deinorya Podcast: compariranno piccoli, in alto a sinistra, nelle rispettive sezioni. Se non carichi nulla, le sezioni restano come ora. Dopo il caricamento premi \u00abSalva impostazioni\u00bb. Per togliere un logo, cancella il suo indirizzo e salva.</p>' +
+    '<div class="grid2">' +
+    '<div class="field"><label>Logo Deinorya Report</label>' +
+    (safeUrl(s.logo_report_url) ? '<img class="logo-preview" id="preview-logo-report" src="' + esc(safeUrl(s.logo_report_url)) + '" alt="Logo Deinorya Report">' : '<img class="logo-preview" id="preview-logo-report" alt="Logo Deinorya Report" style="display:none">') +
+    '<input type="file" id="up-logo-report" accept="image/*">' +
+    '<label style="margin-top:8px">Indirizzo immagine (si compila da solo)</label>' + input("logo_report_url", s.logo_report_url, "url") + "</div>" +
+    '<div class="field"><label>Logo Deinorya Podcast</label>' +
+    (safeUrl(s.logo_podcast_url) ? '<img class="logo-preview" id="preview-logo-podcast" src="' + esc(safeUrl(s.logo_podcast_url)) + '" alt="Logo Deinorya Podcast">' : '<img class="logo-preview" id="preview-logo-podcast" alt="Logo Deinorya Podcast" style="display:none">') +
+    '<input type="file" id="up-logo-podcast" accept="image/*">' +
+    '<label style="margin-top:8px">Indirizzo immagine (si compila da solo)</label>' + input("logo_podcast_url", s.logo_podcast_url, "url") + "</div>" +
+    "</div>" +
+    '<div id="logo-msg"></div>' +
     "<h3>Pagine di fiducia</h3>" +
     trustField("trust_chi_siamo","Chi siamo") +
     trustField("trust_politica_editoriale","Politica editoriale") +
@@ -1701,8 +1722,32 @@ document.addEventListener("timeupdate", e => {
   const t = box.querySelector("[data-sc-time]");
   if (t) t.textContent = Math.floor(audio.currentTime/60) + ":" + String(Math.floor(audio.currentTime%60)).padStart(2,"0");
 }, true);
+async function uploadSectionLogo(file, targetInputName, previewId){
+  const msg = $("#logo-msg");
+  if (!file || !msg) return;
+  if (file.size > MAX_FILE){ msg.innerHTML = '<div class="error">File troppo grande: il limite \u00e8 50 MB.</div>'; return; }
+  const inputEl = document.querySelector('[name="' + targetInputName + '"]');
+  const preview = document.getElementById(previewId);
+  const done = url => { if (inputEl) inputEl.value = url;
+    if (preview){ preview.src = url; preview.style.display = "block"; }
+    msg.innerHTML = '<div class="notice">Logo caricato: ora premi \u00abSalva impostazioni\u00bb per vederlo sul sito.</div>'; };
+  if (DEMO || !sb){
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader.readAsDataURL(file);
+    return;
+  }
+  msg.innerHTML = '<div class="notice">Caricamento di \u00ab' + esc(file.name) + '\u00bb in corso\u2026</div>';
+  const path = "loghi/" + Date.now() + "-" + file.name.replace(/[^\w.\-]+/g, "_");
+  const {error} = await sb.storage.from("media").upload(path, file, {upsert:false});
+  if (error){ msg.innerHTML = '<div class="error">Caricamento non riuscito: ' + esc(error.message) + "</div>"; return; }
+  const {data} = sb.storage.from("media").getPublicUrl(path);
+  done(data.publicUrl);
+}
 document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
+  if (e.target.id === "up-logo-report" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_report_url", "preview-logo-report");
+  if (e.target.id === "up-logo-podcast" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_podcast_url", "preview-logo-podcast");
 });
 document.addEventListener("click", async e => {
   const scBtn = e.target.closest && e.target.closest("[data-sc-play]");
