@@ -279,7 +279,7 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 .ribbon button:hover,.ribbon select:hover{background:#e1dfdd}
 .ribbon input[type=color]{width:34px;height:34px;border:none;background:transparent;padding:2px;cursor:pointer}
 .editor-media{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-@media(max-width:700px){.ribbon .grp{padding:6px 8px}#visual-editor{padding:22px!important}}@media(max-width:900px){body.admin .wrap{padding:12px}.grid2,.grid3{grid-template-columns:1fr!important}#visual-editor{padding:20px!important}.ribbon{overflow-x:auto;flex-wrap:nowrap}table{display:block;overflow-x:auto}}header.site .wrap{max-width:1120px}nav.main{gap:18px;flex-wrap:wrap;justify-content:center}.card{border-radius:4px}h1,h2{letter-spacing:.01em}</style>
+@media(max-width:700px){.ribbon .grp{padding:6px 8px}#visual-editor{padding:22px!important}}@media(max-width:900px){body.admin .wrap{padding:12px}.grid2,.grid3{grid-template-columns:1fr!important}#visual-editor{padding:20px!important}.ribbon{overflow-x:auto;flex-wrap:nowrap}table{display:block;overflow-x:auto}}.social-preview{border:1px solid #d8d0bf;border-radius:12px;overflow:hidden;background:#fff;max-width:520px}.social-preview img{width:100%;height:220px;object-fit:cover;display:block}.social-preview .sp-body{padding:14px 16px}.social-preview .sp-domain{font-family:Helvetica,Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#66707c}.social-preview .sp-title{font-family:Georgia,serif;font-size:20px;line-height:1.25;margin:6px 0}.social-preview .sp-desc{color:#444;font-size:15px;line-height:1.45}.check-ok{color:#17633a}.check-warn{color:#8a4d16}.check-list{margin:8px 0;padding-left:20px}.check-list li{margin:4px 0}header.site .wrap{max-width:1120px}nav.main{gap:18px;flex-wrap:wrap;justify-content:center}.card{border-radius:4px}h1,h2{letter-spacing:.01em}</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="page left"></div><div class="page right"></div>
@@ -618,9 +618,11 @@ function matches(c, q, category, tag){
   if (category && c.category !== category) return false;
   if (tag && !asArray(c.tags).includes(tag)) return false;
   if (q){
-    const hay = [c.title,c.subtitle,c.summary,c.body,c.author,c.category,
-      asArray(c.tags).join(" ")].join(" ").toLowerCase();
-    if (!hay.includes(q.toLowerCase())) return false;
+    const norm = v => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const hay = norm([c.title,c.subtitle,c.summary,c.body,c.sources,c.author,c.category,
+      asArray(c.tags).join(" ")].join(" "));
+    const words = norm(q).split(/[^a-z0-9]+/).filter(Boolean);
+    if (!words.every(w => hay.includes(w))) return false;
   }
   return true;
 }
@@ -817,8 +819,14 @@ function viewDetail(id){
   incrementViews(c);
   const img = safeUrl(c.image_url), file = safeUrl(c.file_url);
   const kp = asArray(c.key_points);
-  const related = published().filter(x => x.id !== c.id &&
-    (x.category === c.category || asArray(x.tags).some(t => asArray(c.tags).includes(t)))).slice(0,3);
+  const related = published().filter(x => x.id !== c.id).map(x => {
+    let score = 0;
+    if (c.category && x.category === c.category) score += 3;
+    score += asArray(x.tags).filter(t => asArray(c.tags).includes(t)).length * 2;
+    if (x.type === c.type) score += 1;
+    return {x, score};
+  }).filter(r => r.score > 1).sort((a,b) => b.score - a.score ||
+    String(b.x.published_at||"").localeCompare(String(a.x.published_at||""))).slice(0,3).map(r => r.x);
   const socials = socialLinks();
   let h = '<article class="reading">' + metaHtml(c) +
     '<p class="no-print" style="text-align:right;margin:0"><button class="btn ghost small" onclick="window.print()">⬇ Scarica file</button></p>' +
@@ -1058,7 +1066,15 @@ function editorForm(c){
     '<div id="visual-editor" contenteditable="true" aria-label="Testo articolo" style="min-height:560px;border:1px solid #bbb;border-radius:4px;padding:56px 64px;background:#fff;font-family:Georgia,serif;font-size:17px;line-height:1.65"></div><details><summary>Testo / HTML</summary><textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea></details>"
     : '<textarea class="body-editor" name="body" id="body-editor">' + esc(c.body || "") + "</textarea>") +
     '<p class="muted" id="editor-stats"></p><div class="panel" id="editor-checklist"></div>' +
-    '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div></div></div>' +
+    '<div id="preview" class="panel"><h3>Anteprima dal vivo</h3><div id="preview-body"></div>' +
+    '<h3>Anteprima social</h3><div id="social-preview"></div>' +
+    '<h3>Controlli SEO, fonti e link</h3><div id="editor-tools"></div>' +
+    '<p><button type="button" class="btn ghost small" id="insert-doi">+ Inserisci citazione DOI nelle Fonti</button></p>' +
+    '<div class="grid2">' +
+    '<div class="field"><label>Didascalia foto di copertina</label><input id="photo-caption" placeholder="Es. Foglie di senna"></div>' +
+    '<div class="field"><label>Credito foto (autore, fonte, licenza)</label><input id="photo-credit" placeholder="Es. Foto: Nome, Wikimedia Commons, CC BY 2.0"></div></div>' +
+    '<p><button type="button" class="btn ghost small" id="insert-photo-credit">Inserisci didascalia/credito nelle Fonti</button> ' +
+    '<span class="muted small">Viene salvato nelle Fonti, senza cambiare la struttura del sito.</span></p></div></div>' +
     "<h3>5 · Immagini, file e podcast</h3><div class=\"grid2\">" +
     field("URL immagine di copertina", input("image_url", c.image_url, "url")) +
     field("…oppure carica un'immagine (max 50 MB)", '<input type="file" id="up-image" accept="image/*">') +
@@ -1316,6 +1332,86 @@ async function uploadFile(file, targetInputName, mediaType){
   if (mediaType) document.querySelector('[name="media_type"]').value = mediaType;
   msg.innerHTML = '<div class="notice">File caricato: ' + esc(file.name) + "</div>";
 }
+
+/* ---------- strumenti editor: SEO, social, fonti/DOI ---------- */
+function editorField(form, name){ const el = form && form.elements[name]; return el ? String(el.value || "") : ""; }
+function plainWords(text){ return String(text || "").replace(/<[^>]+>/g," ").trim().split(/\s+/).filter(Boolean).length; }
+function extractLinks(text){
+  const out = [], seen = new Set();
+  const add = u => { u = String(u||"").replace(/[).,;]+$/,""); if (u && !seen.has(u)){ seen.add(u); out.push(u); } };
+  String(text||"").replace(/https?:\/\/[^\s<>"')]+/g, u => { add(u); return u; });
+  String(text||"").replace(/href=["']([^"']+)["']/gi, (m,u) => { add(u); return m; });
+  return out;
+}
+function updateEditorTools(form){
+  form = form || document.querySelector("#content-form");
+  if (!form) return;
+  const title = editorField(form,"title").trim(), summary = editorField(form,"summary").trim(),
+        subtitle = editorField(form,"subtitle").trim(), sources = editorField(form,"sources"),
+        body = editorField(form,"body"), image = safeUrl(editorField(form,"image_url")),
+        type = editorField(form,"type") || "articolo";
+  const words = plainWords(body), mins = Math.max(1, Math.round(words/200));
+  const stats = document.querySelector("#editor-stats");
+  if (stats) stats.textContent = words + " parole · circa " + mins + " min di lettura";
+  const desc = summary || subtitle || body.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,160);
+  const sp = document.querySelector("#social-preview");
+  if (sp) sp.innerHTML = '<div class="social-preview">' +
+    (image ? '<img src="' + esc(image) + '" alt="">' : "") +
+    '<div class="sp-body"><div class="sp-domain">deinoryajournal.github.io</div>' +
+    '<div class="sp-title">' + esc(title || "Titolo del contenuto") + "</div>" +
+    '<div class="sp-desc">' + esc(desc.slice(0,180)) + (desc.length>180?"…":"") + "</div></div></div>" +
+    '<p class="muted small">Così apparirà il riquadro quando il link viene condiviso. La vetrina SEO definitiva si crea alla pubblicazione.</p>';
+  const ok = [], warn = [];
+  const titleLen = title.length;
+  if (!title) warn.push("Titolo mancante.");
+  else if (titleLen < 30) warn.push("Titolo SEO corto: " + titleLen + " caratteri (ideale circa 40–70).");
+  else if (titleLen > 75) warn.push("Titolo SEO lungo: " + titleLen + " caratteri, su Google potrebbe tagliarsi (ideale circa 40–70).");
+  else ok.push("Titolo SEO: " + titleLen + " caratteri, lunghezza buona.");
+  if (title) ok.push("Indirizzo previsto: /" + (TYPE_ROUTE[type]||"articoli") + "/" + slugOf({title}) + "/");
+  const sumLen = summary.length;
+  if (!summary) warn.push("Sintesi mancante: serve come descrizione su Google e social.");
+  else if (sumLen < 90 || sumLen > 180) warn.push("Sintesi: " + sumLen + " caratteri (ideale circa 120–160).");
+  else ok.push("Sintesi: " + sumLen + " caratteri, lunghezza buona.");
+  if (words > 50) ok.push("Testo: " + words + " parole, circa " + mins + " min di lettura.");
+  else warn.push("Testo molto breve: " + words + " parole.");
+  if (!image) warn.push("Copertina mancante: l'anteprima social sarà senza foto.");
+  else if (!/(foto|credito|wikimedia|cc by|licenza)/i.test(sources + " " + body))
+    warn.push("Copertina presente ma credito foto non trovato in Fonti/testo: usa i campi didascalia/credito qui sotto.");
+  else ok.push("Credito foto presente in Fonti o nel testo.");
+  const sourceLines = sources.split("\n").map(x=>x.trim()).filter(Boolean);
+  if (type !== "podcast" && !sourceLines.length) warn.push("Fonti mancanti.");
+  sourceLines.forEach((line,i) => {
+    if (!/(10\.\d{4,9}\/\S+|PMID:\s*\d+|https?:\/\/|^foto\b|credito|wikimedia|cc by|licenza)/i.test(line))
+      warn.push("Fonte " + (i+1) + " senza DOI, PMID o link diretto: «" + line.slice(0,70) + "»");
+  });
+  const doiText = (sources + "\n" + body).replace(/https?:\/\/(dx\.)?doi\.org\/10\.\d{4,9}\/[^\s,;<"')]+/gi, " ");
+  const dois = doiText.match(/10\.\d{4,9}\/[^\s,;<"')]+/g) || [];
+  const cleanDois = dois.map(d=>d.replace(/[).]+$/,""));
+  if (cleanDois.length) ok.push("DOI trovati: " + [...new Set(cleanDois)].join(", ") + ".");
+  const dupDois = cleanDois.filter((d,i)=>cleanDois.indexOf(d)!==i);
+  if (dupDois.length) warn.push("DOI ripetuto: " + [...new Set(dupDois)].join(", ") + ".");
+  const links = extractLinks(sources + "\n" + body);
+  links.forEach(u => {
+    if (/^http:\/\//i.test(u)) warn.push("Link non sicuro (http): " + u.slice(0,90));
+    if (/[?&](utm_|fbclid|gclid)/i.test(u)) warn.push("Link con tracciamento da pulire: " + u.slice(0,90));
+    if (/^https?:\/\/(bit\.ly|tinyurl\.com|t\.co)\//i.test(u)) warn.push("Link accorciato, meglio l'indirizzo ufficiale diretto: " + u.slice(0,90));
+  });
+  if (links.length && !warn.some(w=>/Link/.test(w))) ok.push("Link controllati: " + links.length + ", diretti e senza tracciamento evidente.");
+  const checks = [["Titolo", !!title], ["Sintesi", !!summary],
+    ["Categoria", !!editorField(form,"category").trim()],
+    ["Testo", words > 50], ["Copertina", !!image]];
+  if (type !== "podcast") checks.splice(2, 0,
+    ["Punti chiave", !!editorField(form,"key_points").trim()],
+    ["Fonti DOI/PMID", !!sources.trim()]);
+  const cl = document.querySelector("#editor-checklist");
+  if (cl) cl.innerHTML = "<h3 style=\"margin-top:0\">Checklist prima di pubblicare</h3>" +
+    checks.map(([t,done]) => "<div>" + (done ? "✅" : "⬜") + " " + t + "</div>").join("");
+  const tools = document.querySelector("#editor-tools");
+  if (tools) tools.innerHTML =
+    (ok.length ? '<ul class="check-list">' + ok.map(x=>'<li class="check-ok">✅ ' + esc(x) + "</li>").join("") + "</ul>" : "") +
+    (warn.length ? '<ul class="check-list">' + warn.map(x=>'<li class="check-warn">⚠️ ' + esc(x) + "</li>").join("") + "</ul>"
+                 : '<p class="check-ok">✅ Nessun avviso: controlli superati.</p>');
+}
 function bindDashboard(){
   const eb = $("#editor-back"); if (eb) eb.addEventListener("click", () => { state.editing = null; render(); });
   const ncForm = $("#new-collab-form");
@@ -1447,6 +1543,30 @@ document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()
   if (be){ if (ve){ ve.innerHTML = be.value.trim().startsWith("<") ? be.value : renderMarkdown(be.value); ve.addEventListener("input", ()=>{ be.value = ve.innerHTML; updPreview(); }); } be.addEventListener("input", ()=>{ if (ve) ve.innerHTML = be.value.trim().startsWith("<") ? be.value : renderMarkdown(be.value); updPreview(); }); updPreview(); }
   const prevBtn = $("#preview-btn");
   if (prevBtn) prevBtn.addEventListener("click", updPreview);
+  const doiBtn = $("#insert-doi");
+  if (doiBtn) doiBtn.addEventListener("click", () => {
+    const raw = prompt("Incolla il DOI (es. 10.1038/s41598-026-53729-4):", "");
+    if (!raw) return;
+    const doi = raw.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,"").replace(/[).,;]+$/,"");
+    if (!/^10\.\d{4,9}\/\S+$/.test(doi)){ alert("Questo non sembra un DOI valido."); return; }
+    const ta = document.querySelector('#content-form [name="sources"]');
+    if (!ta) return;
+    if (ta.value.includes(doi)){ alert("Questo DOI è già nelle Fonti."); return; }
+    ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + "DOI: " + doi + " — https://doi.org/" + doi;
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+  });
+  const creditBtn = $("#insert-photo-credit");
+  if (creditBtn) creditBtn.addEventListener("click", () => {
+    const cap = ($("#photo-caption")||{}).value || "", cred = ($("#photo-credit")||{}).value || "";
+    const line = ["Foto di copertina" + (cap.trim() ? ": " + cap.trim() : ""), cred.trim()].filter(Boolean).join(" — ");
+    if (!cap.trim() && !cred.trim()){ alert("Scrivi didascalia o credito foto."); return; }
+    const ta = document.querySelector('#content-form [name="sources"]');
+    if (!ta) return;
+    if (ta.value.includes(line)){ alert("Didascalia/credito già presenti nelle Fonti."); return; }
+    ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + line;
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+  });
+  updateEditorTools(document.querySelector("#content-form"));
   const up = (id, target, mediaType) => {
     const el = $(id);
     if (el) el.addEventListener("change", () => {
@@ -1817,16 +1937,9 @@ document.addEventListener("input", e => {
   const fd = new FormData(form); const data = {};
   fd.forEach((v,k) => { if (typeof v === "string") data[k] = v; });
   try { localStorage.setItem("deinorya-autosave", JSON.stringify({at:Date.now(), data})); } catch(_){}
-  const body = (data.body || "").trim();
-  const words = body ? body.split(/\s+/).length : 0;
+  updateEditorTools(form);
   const stats = document.querySelector("#editor-stats");
-  if (stats) stats.textContent = words + " parole · circa " + Math.max(1, Math.round(words/200)) +
-    " min di lettura · bozza salvata automaticamente alle " + new Date().toLocaleTimeString("it-IT");
-  const checks = [["Titolo", !!data.title], ["Sintesi", !!data.summary], ["Punti chiave", !!data.key_points],
-    ["Fonti DOI/PMID", !!data.sources], ["Categoria", !!data.category], ["Testo", words > 50]];
-  const cl = document.querySelector("#editor-checklist");
-  if (cl) cl.innerHTML = "<h3 style=\"margin-top:0\">Checklist prima di pubblicare</h3>" +
-    checks.map(([t,ok]) => "<div>" + (ok ? "✅" : "⬜") + " " + t + "</div>").join("");
+  if (stats) stats.textContent += " · bozza salvata automaticamente alle " + new Date().toLocaleTimeString("it-IT");
 });
 document.addEventListener("play", e => {
   const el = e.target;
