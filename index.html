@@ -554,7 +554,7 @@ function socialLinks(){
     ["social_substack","Substack"]];
   for (const [k,label] of defs){
     const u = safeUrl(s[k]);
-    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '" style="font-size:22px;text-decoration:none">' + {"Instagram":"📷","Facebook":"f","X":"𝕏","YouTube":"▶","TikTok":"♪","Bluesky":"🦋","Telegram":"✈","WhatsApp":"💬","LinkedIn":"in","Threads":"@","Spotify":"🎧","Substack":SUB_ICON}[label] + "</a>");
+    if (u) out.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + label + '" aria-label="' + label + '" style="font-size:22px;text-decoration:none">' + {"Instagram":"📷","Facebook":"f","X":"<b>X</b>","YouTube":"▶","TikTok":"♪","Bluesky":"🦋","Telegram":"✈","WhatsApp":"💬","LinkedIn":"in","Threads":"@","Spotify":"🎧","Substack":SUB_ICON}[label] + "</a>");
   }
   return out;
 }
@@ -688,12 +688,15 @@ function cardHtml(c, compact){
       '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>" +
     "</article>";
 }
-function filtersHtml(base, params){
+function filtersHtml(base, params, type){
   const cat = params.get("categoria") || "", tag = params.get("tag") || "";
+  const pool = type ? published().filter(c => c.type === type) : state.contents;
+  const cats = [...new Set(pool.map(c => c.category).filter(Boolean))].sort();
+  const tags = [...new Set(pool.flatMap(c => asArray(c.tags)))].sort();
   const catOpts = ['<option value="">Tutte le categorie</option>'].concat(
-    allCategories().map(x => '<option' + (x===cat?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+    cats.map(x => '<option' + (x===cat?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
   const tagOpts = ['<option value="">Tutti i tag</option>'].concat(
-    allTags().map(x => '<option' + (x===tag?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
+    tags.map(x => '<option' + (x===tag?" selected":"") + ' value="' + esc(x) + '">' + esc(x) + "</option>")).join("");
   return '<form class="filters" id="filter-form" data-base="' + esc(base) + '">' +
     '<select name="categoria" aria-label="Categoria">' + catOpts + "</select>" +
     '<select name="tag" aria-label="Tag">' + tagOpts + "</select>" +
@@ -808,7 +811,7 @@ function viewList(type, params){
   return '<div class="wrap">' +
     (sectionLogo ? '<img class="section-logo" src="' + esc(sectionLogo) + '" alt="Logo ' + titles[type] + '" onerror="this.remove()">' : "") +
     '<h1>' + titles[type] + '</h1><p class="lede">' + intros[type] + "</p>" +
-    (published().some(c=>c.type===type) ? filtersHtml(TYPE_ROUTE[type], params) : "") +
+    (published().some(c=>c.type===type) ? filtersHtml(TYPE_ROUTE[type], params, type) : "") +
     (items.length ? '<div class="cards">' + items.map(cardHtml).join("") + "</div>"
                   : '<div class="empty">' + ((params.get("categoria") || params.get("tag"))
                       ? "Nessun contenuto in questa sezione con i filtri scelti."
@@ -836,7 +839,7 @@ function viewDetail(id){
     score += asArray(x.tags).filter(t => asArray(c.tags).includes(t)).length * 2;
     if (x.type === c.type) score += 1;
     return {x, score};
-  }).filter(r => r.score > 1).sort((a,b) => b.score - a.score ||
+  }).filter(r => r.score >= 1).sort((a,b) => b.score - a.score ||
     String(b.x.published_at||"").localeCompare(String(a.x.published_at||""))).slice(0,3).map(r => r.x);
   const socials = socialLinks();
   let h = '<article class="reading">' + metaHtml(c) +
@@ -856,14 +859,15 @@ function viewDetail(id){
   if (c.type === "report")
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
-  h += sourcesHtml(c.sources);
+  if (!/(^|\n)\s*#{1,3}\s*(Fonti|Riferimenti)\b/i.test(c.body || "") && !/<h[23][^>]*>\s*(Fonti|Riferimenti)\s*<\/h[23]>/i.test(c.body || ""))
+    h += sourcesHtml(c.sources);
   h += supportBox();
   const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(c.title + " — Deinorya Journal");
   h += '<div class="panel no-print"><h3 style="margin-top:0">Condividi</h3>' +
     '<p><button class="btn" data-native-share>Condividi sui tuoi social</button></p><p>' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTxt + "%20" + shareUrl + '" title="WhatsApp" aria-label="WhatsApp" style="font-size:20px">💬</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '" title="Facebook" aria-label="Facebook" style="font-size:20px">f</a> ' +
-    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '" title="X" aria-label="X" style="font-size:20px">𝕏</a> ' +
+    '<a class="btn ghost small" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + shareTxt + "&url=" + shareUrl + '" title="X" aria-label="X" style="font-size:20px"><b>X</b></a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://bsky.app/intent/compose?text=' + shareTxt + "%20" + shareUrl + '" title="Bluesky" aria-label="Bluesky" style="font-size:20px">🦋</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + shareUrl + "&text=" + shareTxt + '" title="Telegram" aria-label="Telegram" style="font-size:20px">✈</a> ' +
     '<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl + '" title="LinkedIn" aria-label="LinkedIn" style="font-size:20px">in</a> ' +
@@ -1375,7 +1379,17 @@ function updateEditorTools(form){
   else if (titleLen < 30) warn.push("Titolo SEO corto: " + titleLen + " caratteri (ideale circa 40–70).");
   else if (titleLen > 75) warn.push("Titolo SEO lungo: " + titleLen + " caratteri, su Google potrebbe tagliarsi (ideale circa 40–70).");
   else ok.push("Titolo SEO: " + titleLen + " caratteri, lunghezza buona.");
-  if (title) ok.push("Indirizzo previsto: /" + (TYPE_ROUTE[type]||"articoli") + "/" + slugOf({title}) + "/");
+  if (title){
+    const lt = title.toLowerCase();
+    const vetrina = /triphala/.test(lt) ? "articoli/triphala-tre-frutti-un-virus-e-una-domanda-aperta/"
+      : /senna|lassativ/.test(lt) ? "articoli/ue-vieta-senna-cascara-frangola-rabarbaro-tisane-integratori-2027/"
+      : /brp3/.test(lt) ? "report/brp3-peptide-appetito-peso-glp-1/"
+      : /delphinium/.test(lt) ? "report/delphinium-vestitum-erba-himalayana/"
+      : /covid/.test(lt) && /spike|siena/.test(lt) ? "report/covid-grave-spike-linfociti-t-b-siena/"
+      : null;
+    ok.push(vetrina ? "Pagina-vetrina online: /" + vetrina
+      : "Indirizzo previsto (vetrina da creare alla pubblicazione): /" + (TYPE_ROUTE[type]||"articoli") + "/" + slugOf({title}) + "/");
+  }
   const sumLen = summary.length;
   if (!summary) warn.push("Sintesi mancante: serve come descrizione su Google e social.");
   else if (sumLen < 90 || sumLen > 180) warn.push("Sintesi: " + sumLen + " caratteri (ideale circa 120–160).");
