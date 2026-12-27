@@ -469,18 +469,48 @@ function asArray(v){
   if (typeof v === "string" && v.trim()) return v.split("\n").map(s=>s.trim()).filter(Boolean);
   return [];
 }
-function cleanHtml(html){ const t=document.createElement("template"); t.innerHTML=String(html||""); t.content.querySelectorAll("script,style,object,embed,form").forEach(e=>e.remove()); t.content.querySelectorAll("iframe").forEach(e=>{ if(!/^https:\/\/www\.canva\.com\//.test(e.getAttribute("src")||"")) e.remove(); }); t.content.querySelectorAll("*").forEach(e=>{ [...e.attributes].forEach(a=>{ if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value))) e.removeAttribute(a.name); }); }); return t.innerHTML; }
+function linkifyEscaped(h){
+  // Rende cliccabili URL, domini nudi, DOI e PMID in un testo già escapato.
+  const links = [];
+  const stash = html => "\u0001" + (links.push(html) - 1) + "\u0002";
+  h = h.replace(/https?:\/\/[^\s<]+/g, u => {
+    const clean = u.replace(/[).,;]+$/, "");
+    return stash('<a href="' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
+  });
+  h = h.replace(/(^|[\s(])((?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|eu|it|gov|edu|io|info|int|co|uk|de|fr|es|nl|ch|at|be|science|health|me|app|dev|online|site|news)(?:\/[^\s<]*)?)/gi, (m, pre, u) => {
+    const clean = u.replace(/[).,;]+$/, "");
+    return pre + stash('<a href="https://' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
+  });
+  h = h.replace(/10\.\d{4,9}\/[^\s,;<]+/g, doi => {
+    const clean = doi.replace(/[).]+$/, "");
+    return stash('<a href="https://doi.org/' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + doi.slice(clean.length);
+  });
+  h = h.replace(/PMID:\s*(\d+)/gi, (m, id) =>
+    'PMID: ' + stash('<a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>"));
+  return h.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)]);
+}
+function cleanHtml(html){ const t=document.createElement("template"); t.innerHTML=String(html||""); t.content.querySelectorAll("script,style,object,embed,form").forEach(e=>e.remove()); t.content.querySelectorAll("iframe").forEach(e=>{ if(!/^https:\/\/www\.canva\.com\//.test(e.getAttribute("src")||"")) e.remove(); }); t.content.querySelectorAll("*").forEach(e=>{ [...e.attributes].forEach(a=>{ if(/^on/i.test(a.name)||((a.name==="href"||a.name==="src")&&/^\s*javascript:/i.test(a.value))) e.removeAttribute(a.name); }); });
+  const walker=document.createTreeWalker(t.content, NodeFilter.SHOW_TEXT); const nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ if(n.parentElement && n.parentElement.closest("a,code,pre,script,style,textarea")) return;
+    if(!/(https?:\/\/|10\.\d{4,9}\/|PMID:\s*\d+)/i.test(n.nodeValue)) return;
+    const f=document.createElement("template"); f.innerHTML=linkifyEscaped(esc(n.nodeValue)); n.replaceWith(f.content); });
+  return t.innerHTML; }
 function renderMarkdown(text){ if(String(text||"").trim().startsWith("<")) return cleanHtml(text);
   // Markdown leggero e sicuro: prima si fa l'escape, poi si applica la formattazione.
   const lines = String(text || "").split(/\n/);
   let html = "", inList = false;
-  const inline = s => esc(s)
-    .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,
-      '<img src="$2" alt="$1" style="width:100%;border-radius:12px;margin:12px 0">')
-    .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g,"<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const inline = s => {
+    const stash = [], keep = html => "\u0003" + (stash.push(html) - 1) + "\u0004";
+    const fmt = x => x.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>");
+    let h = esc(s)
+      .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,
+        (m,a,u) => keep('<img src="' + u + '" alt="' + a + '" style="width:100%;border-radius:12px;margin:12px 0">'))
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+        (m,a,u) => keep('<a href="' + u + '" target="_blank" rel="noopener">' + fmt(a) + "</a>"));
+    h = linkifyEscaped(fmt(h));
+    return h.replace(/\u0003(\d+)\u0004/g, (m,i) => stash[Number(i)]);
+  };
   for (const raw of lines){
     const line = raw.trim();
     if (line.startsWith("- ")){
@@ -521,29 +551,7 @@ function supportBox(){
 function sourcesHtml(sources){
   const seenSrc=new Set(); const lines = String(sources || "").split("\n").map(s=>s.trim()).filter(Boolean).filter(l=>{const k=l.toLowerCase().replace(/\s+/g," "); if(seenSrc.has(k)) return false; seenSrc.add(k); return true;});
   if (!lines.length) return "";
-  const items = lines.map(line => {
-    let h = esc(line);
-    const links = [];
-    const stash = html => "\u0001" + (links.push(html) - 1) + "\u0002";
-    // URL completi e domini nudi (es. eur-lex.europa.eu/...): link diretti cliccabili.
-    h = h.replace(/https?:\/\/[^\s<]+/g, u => {
-      const clean = u.replace(/[).,;]+$/, "");
-      return stash('<a href="' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
-    });
-    h = h.replace(/(^|[\s(])((?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:\/[^\s<]*)?)/gi, (m, pre, u) => {
-      if (/^\d+\.\d+$/.test(u)) return m;
-      const clean = u.replace(/[).,;]+$/, "");
-      return pre + stash('<a href="https://' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + u.slice(clean.length);
-    });
-    h = h.replace(/10\.\d{4,9}\/[^\s,;]+/g, doi => {
-      const clean = doi.replace(/[).]+$/, "");
-      return stash('<a href="https://doi.org/' + clean.replace(/&amp;/g,"&") + '" target="_blank" rel="noopener">' + clean + "</a>") + doi.slice(clean.length);
-    });
-    h = h.replace(/PMID:\s*(\d+)/gi, (m, id) =>
-      'PMID: ' + stash('<a href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" target="_blank" rel="noopener">' + id + "</a>"));
-    h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => links[Number(i)]);
-    return "<li>" + h + "</li>";
-  }).join("");
+  const items = lines.map(line => "<li>" + linkifyEscaped(esc(line)) + "</li>").join("");
   return '<div class="sources"><h3 style="margin-top:0">Fonti</h3><ul>' + items + "</ul></div>";
 }
 const SUB_ICON = '<span class="sub-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4zM4 9.5h16V13H4zM4 15.5h16V21l-8-4.2L4 21z"/></svg></span>';
@@ -1402,10 +1410,16 @@ function updateEditorTools(form){
   else ok.push("Credito foto presente in Fonti o nel testo.");
   const sourceLines = sources.split("\n").map(x=>x.trim()).filter(Boolean);
   if (type !== "podcast" && !sourceLines.length) warn.push("Fonti mancanti.");
-  sourceLines.forEach((line,i) => {
-    if (!/(10\.\d{4,9}\/\S+|PMID:\s*\d+|https?:\/\/|^foto\b|credito|wikimedia|cc by|licenza)/i.test(line))
-      warn.push("Fonte " + (i+1) + " senza DOI, PMID o link diretto: «" + line.slice(0,70) + "»");
-  });
+  const hasSourceId = line =>
+    /(10\.\d{4,9}\/\S+|PMID:\s*\d+|https?:\/\/|^foto\b|credito|wikimedia|cc by|licenza)/i.test(line);
+  let sourceNo = 0;
+  for (let i = 0; i < sourceLines.length; i++){
+    sourceNo++;
+    if (hasSourceId(sourceLines[i])) continue;
+    // Titolo su una riga e link/DOI sulla riga successiva: una sola fonte.
+    if (i + 1 < sourceLines.length && hasSourceId(sourceLines[i+1])){ i++; continue; }
+    warn.push("Fonte " + sourceNo + " senza DOI, PMID o link diretto: «" + sourceLines[i].slice(0,70) + "»");
+  }
   const doiText = (sources + "\n" + body).replace(/https?:\/\/(dx\.)?doi\.org\/10\.\d{4,9}\/[^\s,;<"')]+/gi, " ");
   const dois = doiText.match(/10\.\d{4,9}\/[^\s,;<"')]+/g) || [];
   const cleanDois = dois.map(d=>d.replace(/[).]+$/,""));
