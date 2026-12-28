@@ -1301,7 +1301,7 @@ async function viewDashboard(page){
     (page === "bacheca" ? '<div class="panel"><h2 style="margin-top:0">Storico revisioni</h2><div id="revisions-list"><p class="muted">Caricamento…</p></div></div>' : "") +
     '<div id="editor-slot">' + (state.editing !== null ? editorForm(state.editing) : "") + "</div>" +
     (page === "contenuti" || page === "podcast" ? '<div class="panel" id="dash-contents"><h2 style="margin-top:0">' + (page === "podcast" ? "Podcast" : "Contenuti") + "</h2>" : '<div style="display:none">');
-  if (!items.length) h += '<p class="muted">Nessun contenuto. Creane uno con “Nuovo contenuto”.</p>';
+  if (!items.length) h += '<p class="muted">' + (page === "podcast" ? "Nessun episodio. Creane uno con “Nuovo podcast”." : "Nessun contenuto. Creane uno con “Nuovo articolo” o “Nuovo report”.") + "</p>";
   else {
     h += '<table class="list"><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Letture</th><th>Azioni</th></tr>' +
       items.map(c => "<tr><td><strong>" + esc(c.title) + '</strong><br><span class="muted">' +
