@@ -288,6 +288,14 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 .paypal-btn{display:block;width:100%;box-sizing:border-box;text-align:center;background:#0070ba;color:#fff!important;font-family:Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;padding:16px 20px;border-radius:999px;text-decoration:none;margin:18px 0 8px}
 .paypal-btn:hover{background:#005ea6}
 .paypal-btn.disabled{background:#8aa8bd;pointer-events:none}
+.schede-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start;margin:26px 0}
+.schede-layout .schede-grid{margin:0}
+.schede-buy-box{border:1px solid #ddd6c9;border-top:3px solid #6e1423;border-radius:6px;padding:18px;background:#fff;text-align:left;position:sticky;top:20px}
+.schede-buy-box h2{font-size:20px;margin:0 0 10px}
+.schede-buy-box ol{margin:0;padding-left:20px}
+.schede-buy-box li{margin:6px 0}
+.schede-buy-box p{margin:12px 0 0}
+@media(max-width:900px){.schede-layout{grid-template-columns:1fr}.schede-buy-box{position:static}}
 @media(max-width:700px){.schede-hero h1{font-size:32px}.scheda-card{padding:18px}}
 </style>
 </head>
@@ -918,7 +926,7 @@ function viewSchede(){
   return '<div class="wrap"><section class="schede-hero"><p class="badge">Deinorya Journal · Strumenti professionali</p>' +
     '<h1>Schede per farmacie ed erboristerie</h1>' +
     '<p class="lede">Schede di una pagina, pronte da tenere al banco: cosa contiene la pianta, cosa è dimostrato, interazioni, controindicazioni e cosa dire al cliente senza promettere ciò che le prove non mostrano. Fonti citate in ogni scheda.</p></section>' +
-    '<div class="schede-grid">' +
+    '<div class="schede-layout"><div class="schede-grid">' +
     card("Erboristeria","Triphala: i tre frutti, con onestà scientifica",
       "Anteprima: i tre frutti con nomi scientifici, molecole chiave, evidenza sull’uomo con i suoi limiti, interazioni e controindicazioni.",
       ["Cosa dire e cosa non promettere al banco","Frase pronta per il cliente","Checklist rapida e fonti con PMID/DOI"]) +
@@ -926,12 +934,12 @@ function viewSchede(){
       "Anteprima: le interazioni dell’iperico con pillola, anticoagulanti e antidepressivi, in formato semaforo rosso, giallo e verde.",
       ["Tre domande da fare al cliente","Quando rimandare a medico o farmacista","Frase pronta e fonti EMA/HMPC, AIFA e PubMed"]) +
     '</div>' +
-    '<div class="panel"><h2 style="margin-top:0">Come funziona</h2><ol>' +
+    '<aside class="schede-buy-box" aria-label="Istruzioni per acquistare"><h2>Come acquistare</h2><ol>' +
     '<li>Scegli la scheda e premi il pulsante blu PayPal.</li>' +
     '<li>Completa il pagamento su PayPal.</li>' +
     '<li>Ricevi la scheda completa in PDF, pronta da stampare.</li></ol>' +
-    '<p class="muted">Le anteprime qui sopra sono gratuite. Il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></div>' +
-    '</div>';
+    '<p class="muted small">Anteprime gratuite; il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></aside>' +
+    '</div></div>';
 }
 function viewTeam(){
   const list = state.profiles || [];
