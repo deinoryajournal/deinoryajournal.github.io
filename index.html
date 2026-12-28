@@ -285,6 +285,9 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 .schede-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin:26px 0}
 .scheda-card{border:1px solid #ddd6c9;border-radius:6px;padding:24px;background:#fff;text-align:left}
 .scheda-card h2{font-size:26px;margin:8px 0}
+.scheda-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid #eee5d8;margin:18px 0 0;padding-top:14px}
+.scheda-price span{font-family:Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6b6259}
+.scheda-price strong{font-size:28px;line-height:1;color:#6e1423;white-space:nowrap}
 .paypal-btn{display:block;width:100%;box-sizing:border-box;text-align:center;background:#0070ba;color:#fff!important;font-family:Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;padding:16px 20px;border-radius:999px;text-decoration:none;margin:18px 0 8px}
 .paypal-btn:hover{background:#005ea6}
 .paypal-btn.disabled{background:#8aa8bd;pointer-events:none}
@@ -297,6 +300,18 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 .schede-buy-box p{margin:12px 0 0}
 @media(max-width:900px){.schede-layout{grid-template-columns:1fr}.schede-buy-box{position:static}}
 @media(max-width:700px){.schede-hero h1{font-size:32px}.scheda-card{padding:18px}}
+
+/* Navigazione Dashboard ordinata per categorie */
+.wp-sidebar .dash-cat{display:block;color:#9db2c8;font-family:Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:16px 16px 4px}
+.wp-sidebar a.active{background:#8a1f2d;color:#fff;font-weight:700;box-shadow:inset 4px 0 0 #fff}
+#wp-adminbar a.active{background:#8a1f2d;color:#fff;font-weight:700;border-radius:3px;padding:3px 8px}
+@media(max-width:700px){
+ body.admin .wp-sidebar{display:block;padding:10px}
+ .wp-sidebar .dash-cat{padding:12px 4px 4px}
+ body.admin .wp-sidebar a{display:inline-block;margin:3px;padding:10px 12px;border:1px solid #3a454d;border-radius:999px;min-height:44px;line-height:24px}
+ #wp-adminbar{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ #wp-adminbar a{display:inline-block;padding:6px 4px}
+}
 </style>
 </head>
 <body>
@@ -306,7 +321,7 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
 <div class="bar"><i></i></div>
 </div>
 <script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("done");setTimeout(function(){sp.remove()},950)}},1400);try{sb.from('visits').insert({page:location.hash||'#/',referrer:document.referrer||''}).then(()=>{})}catch(e){}</script>
-<div id="wp-adminbar" style="display:none"><a href="#/dashboard"><strong>Deinorya Journal</strong></a><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" id="admin-logout" style="color:#ffb3ba">🚪 Esci</a></div>
+<div id="wp-adminbar" style="display:none"><a href="#/dashboard"><strong>Deinorya Journal</strong></a><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/schede">🛒 Schede a pagamento</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a><a href="#" id="admin-logout" style="color:#ffb3ba">🚪 Esci</a></div>
 <div id="demo-banner"></div>
 <button id="masthead-toggle" type="button" style="display:none;width:100%;padding:8px;background:#141414;color:#fff;border:0;cursor:pointer" aria-expanded="true">▲ Nascondi testata</button>
 <header class="site" id="site-header">
@@ -444,7 +459,8 @@ const DEFAULT_SETTINGS = {
   trust_disclaimer_medico:"", trust_crediti_immagini:"",
   theme_primary:"#0f5b5c", theme_bg:"#ffffff", theme_font:"serif",
   theme_title:"Deinorya Journal", theme_tagline:"", theme_logo_url:"",
-  logo_report_url:"", logo_podcast_url:"", schede_paypal_url:""
+  logo_report_url:"", logo_podcast_url:"", schede_paypal_url:"",
+  scheda_triphala_prezzo:"9,90", scheda_iperico_prezzo:"12,90"
 };
 
 const TRUST_DEFAULTS = {
@@ -918,21 +934,30 @@ function viewDetail(id){
 function viewSchede(){
   const pay = safeUrl(state.settings.schede_paypal_url);
   const btn = pay
-    ? '<a class="paypal-btn" href="' + esc(pay) + '" target="_blank" rel="noopener">PayPal</a><p class="muted small" style="text-align:center">Pagamento sicuro con PayPal. Dopo il pagamento riceverai la scheda in PDF.</p>'
-    : '<span class="paypal-btn disabled" aria-disabled="true">PayPal</span><p class="muted small" style="text-align:center">Link PayPal in attivazione. Per acquistare scrivi a <a href="mailto:deinorya@proton.me">deinorya@proton.me</a>.</p>';
-  const card = (tipo,titolo,desc,punti) =>
+    ? '<a class="paypal-btn" href="' + esc(pay) + '" target="_blank" rel="noopener">Acquista con PayPal</a><p class="muted small" style="text-align:center">Pagamento sicuro con PayPal. Dopo il pagamento riceverai la scheda in PDF.</p>'
+    : '<span class="paypal-btn disabled" aria-disabled="true">Acquista con PayPal</span><p class="muted small" style="text-align:center">Link PayPal in attivazione. Per acquistare scrivi a <a href="mailto:deinorya@proton.me">deinorya@proton.me</a>.</p>';
+  const prezzo = valore => {
+    const n = Number(String(valore || "").replace(/[€\s]/g, "").replace(",", "."));
+    return Number.isFinite(n) && n > 0
+      ? n.toLocaleString("it-IT", {style:"currency", currency:"EUR"})
+      : "Da definire";
+  };
+  const card = (tipo,titolo,desc,punti,prezzoScheda) =>
     '<article class="scheda-card"><p class="badge">' + tipo + '</p><h2>' + titolo + '</h2><p>' + desc + '</p><ul>' +
-    punti.map(x=>'<li>'+x+'</li>').join("") + '</ul>' + btn + '</article>';
+    punti.map(x=>'<li>'+x+'</li>').join("") + '</ul>' +
+    '<p class="scheda-price"><span>Prezzo</span><strong>' + esc(prezzo(prezzoScheda)) + '</strong></p>' + btn + '</article>';
   return '<div class="wrap"><section class="schede-hero"><p class="badge">Deinorya Journal · Strumenti professionali</p>' +
     '<h1>Schede per farmacie ed erboristerie</h1>' +
     '<p class="lede">Schede di una pagina, pronte da tenere al banco: cosa contiene la pianta, cosa è dimostrato, interazioni, controindicazioni e cosa dire al cliente senza promettere ciò che le prove non mostrano. Fonti citate in ogni scheda.</p></section>' +
     '<div class="schede-layout"><div class="schede-grid">' +
     card("Erboristeria","Triphala: i tre frutti, con onestà scientifica",
       "Anteprima: i tre frutti con nomi scientifici, molecole chiave, evidenza sull’uomo con i suoi limiti, interazioni e controindicazioni.",
-      ["Cosa dire e cosa non promettere al banco","Frase pronta per il cliente","Checklist rapida e fonti con PMID/DOI"]) +
+      ["Cosa dire e cosa non promettere al banco","Frase pronta per il cliente","Checklist rapida e fonti con PMID/DOI"],
+      state.settings.scheda_triphala_prezzo) +
     card("Farmacia","Iperico e interazioni: scheda semaforo",
       "Anteprima: le interazioni dell’iperico con pillola, anticoagulanti e antidepressivi, in formato semaforo rosso, giallo e verde.",
-      ["Tre domande da fare al cliente","Quando rimandare a medico o farmacista","Frase pronta e fonti EMA/HMPC, AIFA e PubMed"]) +
+      ["Tre domande da fare al cliente","Quando rimandare a medico o farmacista","Frase pronta e fonti EMA/HMPC, AIFA e PubMed"],
+      state.settings.scheda_iperico_prezzo) +
     '</div>' +
     '<aside class="schede-buy-box" aria-label="Istruzioni per acquistare"><h2>Come acquistare</h2><ol>' +
     '<li>Scegli la scheda e premi il pulsante blu PayPal.</li>' +
@@ -1232,7 +1257,6 @@ function settingsForm(){
     field("Substack (URL)", input("social_substack", s.social_substack, "url")) +
     "</div>" +
     field("Link donazioni Ko-fi/PayPal (URL)", input("paypal_url", s.paypal_url, "url")) +
-    field("Link PayPal schede a pagamento (URL) — incolla qui il tuo link PayPal, poi Salva", input("schede_paypal_url", s.schede_paypal_url, "url")) +
     "<h3>Tema grafico</h3>" +
     '<div class="grid2">' +
     field("Colore principale", input("theme_primary", s.theme_primary || "#0f5b5c", "color")) +
@@ -1263,6 +1287,23 @@ function settingsForm(){
     trustField("trust_crediti_immagini","Crediti delle immagini") +
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
+}
+function schedePanel(){
+  const s = state.settings;
+  return '<form id="schede-form" class="panel"><h2 style="margin-top:0">Schede a pagamento</h2>' +
+    '<p class="muted">Qui gestisci solo le schede in vendita: link PayPal e prezzi. Le impostazioni generali del sito restano nella sezione Impostazioni.</p>' +
+    field("Link PayPal schede a pagamento (URL) — incolla qui il tuo link PayPal, poi Salva", input("schede_paypal_url", s.schede_paypal_url, "url")) +
+    "<h3>Prezzi schede</h3>" +
+    '<p class="muted">Scrivi solo la cifra in euro, per esempio 9,90. Il prezzo compare sulla pagina pubblica Schede, sopra il pulsante Acquista con PayPal.</p>' +
+    '<div class="grid2">' +
+    field("Prezzo scheda Triphala (€)", '<input type="text" inputmode="decimal" name="scheda_triphala_prezzo" value="' + esc(s.scheda_triphala_prezzo || "") + '" placeholder="9,90">') +
+    field("Prezzo scheda Iperico (€)", '<input type="text" inputmode="decimal" name="scheda_iperico_prezzo" value="' + esc(s.scheda_iperico_prezzo || "") + '" placeholder="12,90">') +
+    "</div>" +
+    "<h3>Istruzioni</h3>" +
+    '<ol class="muted"><li>Incolla il tuo link PayPal qui sopra.</li><li>Controlla i prezzi di Triphala e Iperico.</li><li>Premi «Salva schede a pagamento».</li><li>Apri la pagina pubblica <a href="#/schede">Schede</a> e verifica pulsante e prezzi.</li></ol>' +
+    '<p class="muted">Finché il link PayPal è vuoto, sulla pagina pubblica il pulsante resta disattivato e nessun PDF è scaricabile.</p>' +
+    '<div id="schede-msg"></div>' +
+    '<p><button class="btn" type="submit">Salva schede a pagamento</button> <a class="btn ghost" href="#/schede">Vedi pagina Schede</a></p></form>';
 }
 function calendarPanel(items){
   const fmt = d => d ? new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}) : "—";
@@ -1319,6 +1360,15 @@ function statsPanel(items){
       : '<p class="muted">Ancora nessuna lettura registrata.</p>') +
     '<p class="muted">Ogni apertura di un articolo, report o episodio conta una lettura.</p></div>';
 }
+function dashNav(page){
+  const item=(key,href,label)=>'<a href="'+href+'"'+(page===key?' class="active" aria-current="page"':'')+'>'+label+'</a>';
+  return '<nav class="wp-sidebar" aria-label="Dashboard">' +
+    '<span class="dash-cat">Panoramica</span>' + item("bacheca","#/dashboard","🏠 Bacheca") + item("statistiche","#/dashboard/statistiche","📊 Statistiche") + item("calendario","#/dashboard/calendario","📅 Calendario") +
+    '<span class="dash-cat">Contenuti</span>' + item("contenuti","#/dashboard/contenuti","📝 Contenuti") + item("podcast","#/dashboard/podcast","🎙 Podcast") +
+    '<span class="dash-cat">Vendite</span>' + item("schede","#/dashboard/schede","🛒 Schede a pagamento") +
+    '<span class="dash-cat">Gestione</span>' + item("collaboratori","#/dashboard/collaboratori","👥 Collaboratori") + item("impostazioni","#/dashboard/impostazioni","⚙️ Impostazioni") +
+    '<span class="dash-cat">Sito</span><a href="#/">🌐 Vedi sito</a></nav>';
+}
 async function viewDashboard(page){
   page = page || "bacheca";
   if (!state.user){
@@ -1329,11 +1379,11 @@ async function viewDashboard(page){
   const allItems = items;
   if (page === "podcast") items = items.filter(c => c.type === "podcast");
   if (state.editing !== null){
-    return '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div>' +
+    return '<div class="wrap">' + dashNav(page) + '' +
       '<p><button class="btn ghost" id="editor-back">← Torna alla bacheca</button></p>' +
       editorForm(state.editing) + "</div>";
   }
-  let h = '<div class="wrap"><div class="wp-sidebar"><a href="#/dashboard">🏠 Bacheca</a><a href="#/dashboard/contenuti">📝 Contenuti</a><a href="#/dashboard/podcast">🎙 Podcast</a><a href="#/dashboard/calendario">📅 Calendario</a><a href="#/dashboard/statistiche">📊 Statistiche</a><a href="#/dashboard/collaboratori">👥 Collaboratori</a><a href="#/dashboard/impostazioni">⚙️ Impostazioni</a><a href="#/">🌐 Vedi sito</a></div><h1 id="dash-top">Dashboard editoriale</h1>' +
+  let h = '<div class="wrap">' + dashNav(page) + '<h1 id="dash-top">Dashboard editoriale</h1>' +
     '<p class="muted sans">Collegato come ' + esc(state.user.email || "editore") +
     ' — ruolo: <strong>' + roleLabel() + '</strong>' +
     (isAdmin() ? "" : ". Puoi pubblicare e programmare i tuoi contenuti; l'amministratore può correggerli o approvarli.") +
@@ -1369,6 +1419,7 @@ async function viewDashboard(page){
     '<div id="dash-pass-msg"></div><button class="btn" type="submit">Salva password</button></form></div>' : "") +
     (page === "impostazioni" ? profileForm() : "") +
     (isAdmin() && page === "collaboratori" ? collaboratorsPanel() : "") +
+    (isAdmin() && page === "schede" ? schedePanel() : "") +
     (isAdmin() && page === "impostazioni" ? settingsForm() : "") + "</div>";
   return h;
 }
@@ -1754,19 +1805,24 @@ document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()
     }
     $("#profile-msg").innerHTML = '<div class="notice">Profilo salvato.</div>';
   });
-  const sForm = $("#settings-form");
-  if (sForm) sForm.addEventListener("submit", async e => {
-    e.preventDefault();
-    const fd = new FormData(sForm), rows = [];
-    for (const [k, v] of fd.entries()){ state.settings[k] = v; rows.push({key:k, value:v}); }
-    if (DEMO || !sb){ demoSave(); }
-    else {
-      const {error} = await sb.from("settings").upsert(rows);
-      if (error){ $("#settings-msg").innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
-    }
-    renderChrome();
-    $("#settings-msg").innerHTML = '<div class="notice">Impostazioni salvate.</div>';
-  });
+  const bindSettingsSave = (formSel, msgSel, okText) => {
+    const form = $(formSel);
+    if (!form) return;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(form), rows = [];
+      for (const [k, v] of fd.entries()){ state.settings[k] = v; rows.push({key:k, value:v}); }
+      if (DEMO || !sb){ demoSave(); }
+      else {
+        const {error} = await sb.from("settings").upsert(rows);
+        if (error){ $(msgSel).innerHTML = '<div class="error">Salvataggio non riuscito: ' + esc(error.message) + "</div>"; return; }
+      }
+      renderChrome();
+      $(msgSel).innerHTML = '<div class="notice">' + okText + '</div>';
+    });
+  };
+  bindSettingsSave("#settings-form", "#settings-msg", "Impostazioni salvate.");
+  bindSettingsSave("#schede-form", "#schede-msg", "Schede a pagamento salvate.");
 }
 
 /* ---------- router ---------- */
@@ -1796,6 +1852,12 @@ function renderChrome(){
   document.body.classList.toggle("admin", isAdminRoute);
   const bar = document.querySelector("#wp-adminbar");
   if (bar) bar.style.display = (isAdminRoute && state.user) ? "block" : "none";
+  if (bar) bar.querySelectorAll("a[href^='#/dashboard']").forEach(a=>{
+    const cur = location.hash === "#/dashboard" ? "#/dashboard" : location.hash;
+    const on = a.getAttribute("href") === cur && a.textContent.trim() !== "Deinorya Journal";
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
   applyTheme();
   $("#demo-banner").innerHTML = DEMO
     ? '<div class="demo-banner">Modalità demo: Supabase non è ancora collegato (vedi config.js). I contenuti di prova restano in questo browser.</div>'
