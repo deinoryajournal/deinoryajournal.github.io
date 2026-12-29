@@ -343,7 +343,7 @@ body.admin .panel{border:none;border-top:none;border-radius:18px;box-shadow:0 2p
       <a href="#/archivio" data-route="archivio">Archivio</a>
       <a href="#/chi-siamo" data-route="chi-siamo">Chi siamo</a>
       <a href="#/contattaci" data-route="contattaci">Contattaci</a>
-      <a href="#" id="nav-coffee">☕ Offri un caffè</a>
+      <a href="https://ko-fi.com/deinoryajournal" target="_blank" rel="noopener" id="nav-coffee">☕ Offri un caffè</a>
     </nav>
   </div>
 </header>
@@ -646,6 +646,8 @@ function authorLink(c){
   if (c.author_id) return '<a href="#/autore/' + esc(c.author_id) + '">' + esc(name) + "</a>";
   return esc(name);
 }
+function sameText(a,b){ const n=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," "); return !!n(a) && n(a)===n(b); }
+function truncText(t,n){ t=String(t||""); if(t.length<=n) return t; const cut=t.slice(0,n); const sp=cut.lastIndexOf(" "); return (sp>40?cut.slice(0,sp):cut).replace(/[\s,;:]+$/,"")+"…"; }
 function slugOf(c){ return String(c.title||"contenuto").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70) || String(c.id); }
 function findPublished(id){
   const key=String(id||"").toLowerCase().replace(/^-+|-+$/g,"");
@@ -726,7 +728,7 @@ function cardHtml(c, compact){
     metaHtml(c) +
     '<h3><a href="#/contenuto/' + slugOf(c) + '">' + esc(c.title) + "</a></h3>" +
     (!compact && c.subtitle ? '<p class="sub">' + esc(c.subtitle) + "</p>" : "") +
-    (!compact && c.summary ? '<p class="sub">' + esc(c.summary.slice(0,110)) + (c.summary.length>110?"…":"") + "</p>" : "") +
+    (!compact && c.summary && !sameText(c.subtitle,c.summary) ? '<p class="sub">' + esc(truncText(c.summary,110)) + "</p>" : "") +
     (c.type === "podcast" ? mediaHtml(c) : "") +
     '<div>' + asArray(c.tags).map(t =>
       '<a class="tag" href="#/ricerca?tag=' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join(" ") + "</div>" +
@@ -801,7 +803,7 @@ function viewHome(){
       '<article class="featured">' + metaHtml(featured) +
       '<h2><a href="#/contenuto/' + slugOf(featured) + '" style="color:var(--navy)">' + esc(featured.title) + "</a></h2>" +
       (featured.subtitle ? '<p class="lede">' + esc(featured.subtitle) + "</p>" : "") +
-      (featured.summary ? "<p>" + esc(featured.summary) + "</p>" : "") +
+      (featured.summary && !sameText(featured.subtitle,featured.summary) ? "<p>" + esc(featured.summary) + "</p>" : "") +
       '<p><a class="btn ghost" href="#/contenuto/' + slugOf(featured) + '">Leggi l\'articolo</a></p></article>';
   }
   h += subscribeBox();
@@ -892,7 +894,7 @@ function viewDetail(id){
     (c.subtitle ? '<p class="lede">' + esc(c.subtitle) + "</p>" : "") +
     (c.updated_at && fmtDate(c.updated_at) !== fmtDate(c.published_at) ? '<div class="meta"><span>Aggiornato il ' + esc(fmtDate(c.updated_at)) + "</span></div>" : "");
   if (img) h += '<p><img src="' + esc(img) + '" alt="" style="width:100%;border-radius:14px"></p>';
-  if (c.summary) h += '<div class="summary"><strong>Sintesi.</strong> ' + esc(c.summary) + "</div>";
+  if (c.summary && !sameText(c.subtitle,c.summary)) h += '<div class="summary"><strong>Sintesi.</strong> ' + esc(c.summary) + "</div>";
   if (kp.length) h += '<div class="keypoints"><h3>Punti chiave</h3><ul>' +
     kp.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div>";
   h += mediaHtml(c);
@@ -903,7 +905,10 @@ function viewDetail(id){
   if (c.type === "report")
     h += '<p class="no-print"><button class="btn" onclick="window.print()">Scarica il PDF (stampa)</button> ' +
       '<span class="muted small">Nella finestra di stampa scegli “Salva come PDF”.</span></p>';
-  if (!/(^|\n)\s*#{1,3}\s*(Fonti|Riferimenti)\b/i.test(c.body || "") && !/<h[23][^>]*>\s*(Fonti|Riferimenti)\s*<\/h[23]>/i.test(c.body || ""))
+  const srcTokens = String(c.sources || "").match(/10\.\d{4,9}\/[^\s)\]]+|PMID[:\s]*\d+/gi) || [];
+  const normSrc = x => String(x || "").toLowerCase().replace(/pmid[:\s]*/g, "pmid");
+  const bodyHasSources = srcTokens.length && srcTokens.every(t => normSrc(c.body).includes(normSrc(t)));
+  if (!bodyHasSources && !/(^|\n)\s*#{1,3}\s*(Fonti|Riferimenti)\b/i.test(c.body || "") && !/<h[23][^>]*>\s*(Fonti|Riferimenti)\s*<\/h[23]>/i.test(c.body || ""))
     h += sourcesHtml(c.sources);
   h += supportBox();
   const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(c.title + " — Deinorya Journal");
@@ -960,10 +965,13 @@ function viewSchede(){
       state.settings.scheda_iperico_prezzo) +
     '</div>' +
     '<aside class="schede-buy-box" aria-label="Istruzioni per acquistare"><h2>Come acquistare</h2><ol>' +
-    '<li>Scegli la scheda e premi il pulsante blu PayPal.</li>' +
-    '<li>Completa il pagamento su PayPal.</li>' +
+    (pay
+      ? '<li>Scegli la scheda e premi il pulsante blu PayPal.</li>' +
+        '<li>Completa il pagamento su PayPal.</li>'
+      : '<li>Scegli la scheda che ti serve.</li>' +
+        '<li>Il pulsante PayPal si attiverà appena il link sarà collegato: per ora scrivi a deinorya@proton.me.</li>') +
     '<li>Ricevi la scheda completa in PDF, pronta da stampare.</li></ol>' +
-    '<p class="muted small">Anteprime gratuite; il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></aside>' +
+    '<p class="muted small">Le due card qui a fianco sono l’anteprima gratuita; il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></aside>' +
     '</div></div>';
 }
 function viewTeam(){
