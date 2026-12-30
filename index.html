@@ -938,6 +938,9 @@ function viewDetail(id){
   return h + "</article>";
 }
 
+function parseSchedeExtra(){
+  try{ const a=JSON.parse(state.settings.schede_extra_json||"[]"); return Array.isArray(a)?a.filter(x=>x&&x.title):[]; }catch(e){ return []; }
+}
 function viewSchede(){
   const pay = safeUrl(state.settings.schede_paypal_url);
   const btn = pay
@@ -965,6 +968,7 @@ function viewSchede(){
       "Anteprima: le interazioni dell’iperico con pillola, anticoagulanti e antidepressivi, in formato semaforo rosso, giallo e verde.",
       ["Tre domande da fare al cliente","Quando rimandare a medico o farmacista","Frase pronta e fonti EMA/HMPC, AIFA e PubMed"],
       state.settings.scheda_iperico_prezzo) +
+    parseSchedeExtra().map(x=>card("Scheda professionale",esc(x.title),esc(x.desc||"Anteprima gratuita: la scheda completa in PDF è disponibile dopo il pagamento."),["Scheda completa in PDF dopo il pagamento","Pronta da tenere al banco"],x.price)).join("") +
     '</div>' +
     '<aside class="schede-buy-box" aria-label="Istruzioni per acquistare"><h2>Come acquistare</h2><ol>' +
     (pay
@@ -973,7 +977,7 @@ function viewSchede(){
       : '<li>Scegli la scheda che ti serve.</li>' +
         '<li>Il pulsante PayPal si attiverà appena il link sarà collegato: per ora scrivi a deinorya@proton.me.</li>') +
     '<li>Ricevi la scheda completa in PDF, pronta da stampare.</li></ol>' +
-    '<p class="muted small">Le due card qui a fianco sono l’anteprima gratuita; il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></aside>' +
+    '<p class="muted small">Le card qui a fianco sono l’anteprima gratuita; il file completo non è scaricabile prima del pagamento. Schede a cura di Mattia Nigro, studente LM-13 Farmacia e Scienze del Farmaco: materiale informativo per professionisti, non sostituisce il giudizio del farmacista o del medico.</p></aside>' +
     '</div></div>';
 }
 function viewTeam(){
@@ -1309,6 +1313,20 @@ function schedaFileField(id,label,s){
     '<input type="hidden" name="scheda_' + id + '_file_url" value="' + esc(url) + '">' +
     '<input type="hidden" name="scheda_' + id + '_file_name" value="' + esc(name) + '"></div>';
 }
+function schedaExtraField(x,i){
+  x=x||{};
+  const url=safeUrl(x.file_url), name=x.file_name||"";
+  return '<div class="panel scheda-extra" data-extra style="margin:12px 0">' +
+    '<h4 style="margin-top:0">Scheda aggiuntiva '+(i+1)+'</h4>' +
+    field("Titolo scheda",'<input type="text" data-extra-title value="'+esc(x.title||"")+'" placeholder="Es. Valeriana: uso e interazioni">') +
+    field("Descrizione / anteprima pubblica",'<textarea data-extra-desc rows="3" placeholder="Cosa contiene la scheda, in breve">'+esc(x.desc||"")+'</textarea>') +
+    field("Prezzo (€)",'<input type="text" inputmode="decimal" data-extra-price value="'+esc(x.price||"")+'" placeholder="9,90">') +
+    '<div class="field"><label>PDF completo (privato)</label>' +
+    (url?'<p class="muted">✅ File caricato: <a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name||"Apri PDF")+'</a></p>':'<p class="muted">Nessun file caricato.</p>') +
+    '<input type="file" data-extra-file accept="application/pdf,.pdf">' +
+    '<input type="hidden" data-extra-file-url value="'+esc(url)+'"><input type="hidden" data-extra-file-name value="'+esc(name)+'"></div>' +
+    '<p><button class="btn ghost" type="button" data-extra-delete>Elimina scheda</button></p></div>';
+}
 function schedePanel(){
   const s = state.settings;
   return '<form id="schede-form" class="panel"><h2 style="margin-top:0">Schede a pagamento</h2>' +
@@ -1327,6 +1345,11 @@ function schedePanel(){
     schedaFileField("iperico","Iperico",s) +
     "</div>" +
     '<div id="schede-file-msg"></div>' +
+    "<h3>Altre schede in vendita</h3>" +
+    '<p class="muted">Aggiungi nuove schede: titolo, descrizione/anteprima, prezzo e PDF. Compariranno nella pagina pubblica con prezzo e pulsante PayPal, senza download pubblico.</p>' +
+    '<div id="schede-extra-list">' + parseSchedeExtra().map((x,i)=>schedaExtraField(x,i)).join("") + '</div>' +
+    '<p><button class="btn ghost" type="button" id="add-scheda-extra">＋ Aggiungi scheda</button></p>' +
+    '<input type="hidden" name="schede_extra_json" id="schede-extra-json" value="' + esc(s.schede_extra_json || "[]") + '">' +
     "<h3>Istruzioni</h3>" +
     '<ol class="muted"><li>Incolla il tuo link PayPal qui sopra.</li><li>Controlla i prezzi di Triphala e Iperico.</li><li>Premi «Salva schede a pagamento».</li><li>Apri la pagina pubblica <a href="#/schede">Schede</a> e verifica pulsante e prezzi.</li></ol>' +
     '<p class="muted">Finché il link PayPal è vuoto, sulla pagina pubblica il pulsante resta disattivato e nessun PDF è scaricabile.</p>' +
@@ -1838,6 +1861,7 @@ document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()
     if (!form) return;
     form.addEventListener("submit", async e => {
       e.preventDefault();
+      if (form.id === "schede-form") syncSchedeExtra();
       const fd = new FormData(form), rows = [];
       for (const [k, v] of fd.entries()){ state.settings[k] = v; rows.push({key:k, value:v}); }
       if (DEMO || !sb){ demoSave(); }
@@ -2069,14 +2093,46 @@ async function uploadSchedaPdf(file, id){
   const {data} = sb.storage.from("media").getPublicUrl(path);
   setFields(data.publicUrl);
 }
+function syncSchedeExtra(){
+  const list=[...document.querySelectorAll("[data-extra]")].map(box=>({
+    title:box.querySelector("[data-extra-title]").value.trim(),
+    desc:box.querySelector("[data-extra-desc]").value.trim(),
+    price:box.querySelector("[data-extra-price]").value.trim(),
+    file_url:box.querySelector("[data-extra-file-url]").value,
+    file_name:box.querySelector("[data-extra-file-name]").value
+  })).filter(x=>x.title);
+  const h=document.getElementById("schede-extra-json"); if(h) h.value=JSON.stringify(list);
+  return list;
+}
+async function uploadSchedaExtraPdf(file, box){
+  const msg=$("#schede-file-msg"); if(!file||!box||!isAdmin()) return;
+  if(!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf"){ if(msg)msg.innerHTML='<div class="error">Scegli un file PDF.</div>'; return; }
+  if(file.size>MAX_FILE){ if(msg)msg.innerHTML='<div class="error">File troppo grande: il limite è 50 MB.</div>'; return; }
+  const set=url=>{ box.querySelector("[data-extra-file-url]").value=url; box.querySelector("[data-extra-file-name]").value=file.name; syncSchedeExtra();
+    if(msg)msg.innerHTML='<div class="notice">PDF «'+esc(file.name)+'» caricato: ora premi «Salva schede a pagamento».</div>'; };
+  if(DEMO||!sb){ const r=new FileReader(); r.onload=()=>set(r.result); r.readAsDataURL(file); return; }
+  if(msg)msg.innerHTML='<div class="notice">Caricamento di «'+esc(file.name)+'» in corso…</div>';
+  const path="schede/extra-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"-"+file.name.replace(/[^\w.\-]+/g,"_");
+  const {error}=await sb.storage.from("media").upload(path,file,{upsert:false,contentType:"application/pdf"});
+  if(error){ if(msg)msg.innerHTML='<div class="error">Caricamento non riuscito: '+esc(error.message)+'</div>'; return; }
+  set(sb.storage.from("media").getPublicUrl(path).data.publicUrl);
+}
 document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
   if (e.target.id === "up-logo-report" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_report_url", "preview-logo-report");
   if (e.target.id === "up-logo-podcast" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_podcast_url", "preview-logo-podcast");
   if ((e.target.id === "up-scheda-triphala" || e.target.id === "up-scheda-iperico") && e.target.files[0])
     uploadSchedaPdf(e.target.files[0], e.target.id.replace("up-scheda-",""));
+  if (e.target.matches("[data-extra-file]") && e.target.files[0]) uploadSchedaExtraPdf(e.target.files[0], e.target.closest("[data-extra]"));
 });
 document.addEventListener("click", async e => {
+  if (e.target.id === "add-scheda-extra"){
+    const list=document.getElementById("schede-extra-list");
+    if(list){ list.insertAdjacentHTML("beforeend", schedaExtraField({}, list.querySelectorAll("[data-extra]").length)); syncSchedeExtra(); }
+    return;
+  }
+  const del=e.target.closest && e.target.closest("[data-extra-delete]");
+  if (del){ if(confirm("Eliminare questa scheda dalla vendita?")){ del.closest("[data-extra]").remove(); syncSchedeExtra(); } return; }
   const scBtn = e.target.closest && e.target.closest("[data-sc-play]");
   if (scBtn){
     const box = scBtn.closest(".sc-player"), audio = box && box.querySelector("[data-sc-audio]");
