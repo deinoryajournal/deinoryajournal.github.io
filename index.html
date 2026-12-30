@@ -460,7 +460,9 @@ const DEFAULT_SETTINGS = {
   theme_primary:"#0f5b5c", theme_bg:"#ffffff", theme_font:"serif",
   theme_title:"Deinorya Journal", theme_tagline:"", theme_logo_url:"",
   logo_report_url:"", logo_podcast_url:"", schede_paypal_url:"",
-  scheda_triphala_prezzo:"9,90", scheda_iperico_prezzo:"12,90"
+  scheda_triphala_prezzo:"9,90", scheda_iperico_prezzo:"12,90",
+  scheda_triphala_file_url:"", scheda_triphala_file_name:"",
+  scheda_iperico_file_url:"", scheda_iperico_file_name:""
 };
 
 const TRUST_DEFAULTS = {
@@ -1296,6 +1298,17 @@ function settingsForm(){
     '<div id="settings-msg"></div>' +
     '<p><button class="btn" type="submit">Salva impostazioni</button></p></form>';
 }
+function schedaFileField(id,label,s){
+  const url = safeUrl(s["scheda_"+id+"_file_url"]), name = s["scheda_"+id+"_file_name"] || "";
+  const stato = url
+    ? '<p class="muted">✅ File caricato: <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(name || "Apri PDF") + '</a></p>'
+    : '<p class="muted">Nessun file caricato.</p>';
+  return '<div class="field"><label>PDF scheda ' + label + '</label>' + stato +
+    '<input type="file" id="up-scheda-' + id + '" accept="application/pdf,.pdf">' +
+    '<p class="muted small">Scegli il PDF: si carica subito, poi premi «Salva schede a pagamento».</p>' +
+    '<input type="hidden" name="scheda_' + id + '_file_url" value="' + esc(url) + '">' +
+    '<input type="hidden" name="scheda_' + id + '_file_name" value="' + esc(name) + '"></div>';
+}
 function schedePanel(){
   const s = state.settings;
   return '<form id="schede-form" class="panel"><h2 style="margin-top:0">Schede a pagamento</h2>' +
@@ -1307,6 +1320,13 @@ function schedePanel(){
     field("Prezzo scheda Triphala (€)", '<input type="text" inputmode="decimal" name="scheda_triphala_prezzo" value="' + esc(s.scheda_triphala_prezzo || "") + '" placeholder="9,90">') +
     field("Prezzo scheda Iperico (€)", '<input type="text" inputmode="decimal" name="scheda_iperico_prezzo" value="' + esc(s.scheda_iperico_prezzo || "") + '" placeholder="12,90">') +
     "</div>" +
+    "<h3>File PDF delle schede</h3>" +
+    '<p class="muted">Carica qui il PDF completo di ciascuna scheda: resta in dashboard, non compare e non è scaricabile dalla pagina pubblica Schede. Puoi sostituirlo in qualsiasi momento caricandone uno nuovo.</p>' +
+    '<div class="grid2">' +
+    schedaFileField("triphala","Triphala",s) +
+    schedaFileField("iperico","Iperico",s) +
+    "</div>" +
+    '<div id="schede-file-msg"></div>' +
     "<h3>Istruzioni</h3>" +
     '<ol class="muted"><li>Incolla il tuo link PayPal qui sopra.</li><li>Controlla i prezzi di Triphala e Iperico.</li><li>Premi «Salva schede a pagamento».</li><li>Apri la pagina pubblica <a href="#/schede">Schede</a> e verifica pulsante e prezzi.</li></ol>' +
     '<p class="muted">Finché il link PayPal è vuoto, sulla pagina pubblica il pulsante resta disattivato e nessun PDF è scaricabile.</p>' +
@@ -2022,10 +2042,39 @@ async function uploadSectionLogo(file, targetInputName, previewId){
   const {data} = sb.storage.from("media").getPublicUrl(path);
   done(data.publicUrl);
 }
+async function uploadSchedaPdf(file, id){
+  const msg = $("#schede-file-msg");
+  if (!file || !msg || !isAdmin()) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf"){
+    msg.innerHTML = '<div class="error">Scegli un file PDF.</div>'; return;
+  }
+  if (file.size > MAX_FILE){ msg.innerHTML = '<div class="error">File troppo grande: il limite è 50 MB.</div>'; return; }
+  const setFields = url => {
+    const u = document.querySelector('[name="scheda_' + id + '_file_url"]');
+    const n = document.querySelector('[name="scheda_' + id + '_file_name"]');
+    if (u) u.value = url; if (n) n.value = file.name;
+    msg.innerHTML = '<div class="notice">PDF «' + esc(file.name) + '» caricato: ora premi «Salva schede a pagamento» per confermarlo.</div>';
+  };
+  if (DEMO || !sb){
+    const reader = new FileReader();
+    reader.onload = () => setFields(reader.result);
+    reader.readAsDataURL(file);
+    return;
+  }
+  msg.innerHTML = '<div class="notice">Caricamento di «' + esc(file.name) + '» in corso…</div>';
+  const rand = Math.random().toString(36).slice(2,10);
+  const path = "schede/" + id + "-" + Date.now() + "-" + rand + "-" + file.name.replace(/[^\w.\-]+/g, "_");
+  const {error} = await sb.storage.from("media").upload(path, file, {upsert:false, contentType:"application/pdf"});
+  if (error){ msg.innerHTML = '<div class="error">Caricamento non riuscito: ' + esc(error.message) + "</div>"; return; }
+  const {data} = sb.storage.from("media").getPublicUrl(path);
+  setFields(data.publicUrl);
+}
 document.addEventListener("change", e => {
   if (e.target.id === "up-avatar" && e.target.files[0]) uploadFile(e.target.files[0], "avatar_url", null);
   if (e.target.id === "up-logo-report" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_report_url", "preview-logo-report");
   if (e.target.id === "up-logo-podcast" && e.target.files[0]) uploadSectionLogo(e.target.files[0], "logo_podcast_url", "preview-logo-podcast");
+  if ((e.target.id === "up-scheda-triphala" || e.target.id === "up-scheda-iperico") && e.target.files[0])
+    uploadSchedaPdf(e.target.files[0], e.target.id.replace("up-scheda-",""));
 });
 document.addEventListener("click", async e => {
   const scBtn = e.target.closest && e.target.closest("[data-sc-play]");
