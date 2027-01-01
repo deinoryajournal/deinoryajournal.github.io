@@ -6,7 +6,16 @@
     <atom:link href="https://deinoryajournal.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Giornale di scienza e sanità: articoli, report scientifici e podcast con fonti e livello di evidenza.</description>
     <language>it-IT</language>
-    <lastBuildDate>Tue, 29 Dec 2026 09:18:00 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 08:34:00 +0100</lastBuildDate>
+    <item>
+      <title>Orforglipron, il GLP-1 in compressa autorizzato in UE: peso giù dell'11,2% in 72 settimane</title>
+      <link>https://deinoryajournal.github.io/articoli/orforglipron-glp-1-compressa-autorizzato-ue/</link>
+      <guid isPermaLink="true">https://deinoryajournal.github.io/articoli/orforglipron-glp-1-compressa-autorizzato-ue/</guid>
+      <description>Foundayo (orforglipron), GLP-1 orale autorizzato in UE per peso e diabete tipo 2. ATTAIN-1: −11,2% in 72 settimane vs −2,1% placebo. Italia da confermare.</description>
+      <dc:creator>Deinorya Journal</dc:creator>
+      <pubDate>Thu, 31 Dec 2026 11:05:00 +0100</pubDate>
+      <category>Articoli</category>
+    </item>
     <item>
       <title>Mieloma multiplo, aggiungere daratumumab a KRd raddoppia la malattia residua negativa</title>
       <link>https://deinoryajournal.github.io/articoli/mieloma-multiplo-daratumumab-krd-malattia-residua-negativa/</link>
